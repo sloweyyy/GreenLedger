@@ -73,9 +73,9 @@ func (r *EmissionFactorRepository) GetByActivityTypeAndLocation(ctx context.Cont
 	if location != "" {
 		// Try to find location-specific factors first, then fall back to global
 		query = query.Where("location = ? OR location = '' OR location IS NULL", location).
-			Order(fmt.Sprintf("CASE WHEN location = '%s' THEN 0 ELSE 1 END, sub_type", location))
+			Order("CASE WHEN location IS NULL OR location = '' THEN 1 ELSE 0 END, sub_type")
 	} else {
-		query = query.Order("sub_type")
+		query = query.Where("location = '' OR location IS NULL").Order("sub_type")
 	}
 
 	err := query.Find(&factors).Error

@@ -126,7 +126,7 @@ func (s *CertificateService) IssueCertificate(ctx context.Context, req *IssueCer
 	// Update project available credits
 	if err := s.projectRepo.UpdateAvailableCredits(ctx, project.ID, req.CreditsUsed.InexactFloat64()); err != nil {
 		s.logger.LogError(ctx, "failed to update project credits", err)
-		// Note: In a real system, this should be handled with a transaction
+		return nil, fmt.Errorf("reserve project credits: %w", err)
 	}
 
 	// Issue the certificate (update status)
@@ -231,6 +231,7 @@ func (s *CertificateService) RetireCertificate(ctx context.Context, certificateI
 func (s *CertificateService) validateIssueRequest(req *IssueCertificateRequest) error {
 	// Validate certificate type
 	validTypes := []string{
+		"activity",
 		models.CertificateTypeOffset,
 		models.CertificateTypeReduction,
 		models.CertificateTypeRemoval,
@@ -249,7 +250,11 @@ func (s *CertificateService) validateIssueRequest(req *IssueCertificateRequest) 
 	}
 
 	// Validate amounts
-	if req.CarbonOffset.LessThanOrEqual(decimal.Zero) {
+	if req.Type == "activity" {
+		if !req.CarbonOffset.IsZero() {
+			return fmt.Errorf("activity awards cannot claim an offset")
+		}
+	} else if req.CarbonOffset.LessThanOrEqual(decimal.Zero) {
 		return fmt.Errorf("carbon offset must be positive")
 	}
 
@@ -268,13 +273,13 @@ func (s *CertificateService) validateIssueRequest(req *IssueCertificateRequest) 
 
 // generateCertificateNumber generates a unique certificate number
 func (s *CertificateService) generateCertificateNumber(certType, projectType string) string {
-	timestamp := time.Now().Unix()
+	timestamp := time.Now().UnixNano()
 	return fmt.Sprintf("GL-%s-%s-%d", certType, projectType, timestamp)
 }
 
 // generateSerialNumber generates a unique serial number
 func (s *CertificateService) generateSerialNumber(projectName string, vintageYear int) string {
-	timestamp := time.Now().Unix()
+	timestamp := time.Now().UnixNano()
 	return fmt.Sprintf("%s-%d-%d", projectName, vintageYear, timestamp)
 }
 

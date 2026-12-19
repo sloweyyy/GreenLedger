@@ -1,43 +1,84 @@
-# GreenLedger web
+# GreenLedger web and hosted API
 
-[Open the deployed UI](https://greenledger-ui-three.vercel.app)
+[Open the app](https://greenledger-ui-three.vercel.app) or use the [offline workspace](https://greenledger-ui-three.vercel.app/?offline).
+Sign in to use persistent service data. Refreshing the tab requires signing in again.
+The browser keeps the budget preference per account and device. The offline demo and
+personal data remain separate in localStorage. Nothing imports those records automatically.
 
-Use Node 24 and run these commands from `web/`.
+## Architecture
+
+The Vercel project serves Vite and one Go function, which mounts six existing service
+packages. The public surface is limited to the routes used by the UI under `/api/v1`.
+All six use PostgreSQL in a dedicated schema. Auth issues bearer tokens. The tracker
+calls the wallet within the activity transaction. PostgreSQL serializes wallet writes
+with an advisory lock. The certifier spends internal points in the same transaction
+as issuance. Activity certificates record zero carbon offset. Reports render synchronously
+and the authenticated owner can download the stored PDF. This deployment does not need
+Kafka, Redis, or a persistent local filesystem.
+
+The emission factors come from the repository's initial data and are estimates.
+Self-reported actions, transfers and certificates have no cash value or registry backing.
+The public build does not verify ownership of an email address. Use a unique password.
+
+## Local development
+
+Use the Go workspace from the repository root, Node 24 or later, and an empty private
+PostgreSQL database. Set `GL_DSN` to the PostgreSQL connection URI with a dedicated
+schema in the role's search path. Set `GL_SECRET` to a random signing secret of at
+least 32 bytes. Keep both outside the checkout and out of the browser build.
 
 ```sh
-npm ci
-npm run dev
+go run ./cloud/cmd/server migrate
+go run ./cloud/cmd/server
 ```
 
-Open http://localhost:5193. Run `npm run build` for a static bundle in `dist/`.
-Run `npm test` with the dev server running and Google Chrome installed.
-Pass a deployed URL with `npm test -- https://greenledger-ui-three.vercel.app`.
-Tests use fresh, isolated browser contexts. Only run the smoke suite in demo mode.
+In another terminal run the following from the repository root.
 
-## Workspaces
+```sh
+cd web
+npm ci
+VITE_GATEWAY=hosted npm run dev
+```
 
-The public build has no server connection. It opens with rolling sample data.
-Use **Settings → Switch to personal workspace** for a separate empty ledger.
-Both workspaces use localStorage. Clearing site data clears the ledger.
-Exports include activities in the selected period. PDF uses the browser print dialog.
+Open http://localhost:5193. The Vite proxy sends calls to port 5194.
+Omit VITE_GATEWAY for an offline build. The separate Docker services remain available
+through VITE_GATEWAY=local for development, without the hosted transaction adapters.
 
-All local emission factors in `ledger.js` are illustrative. Flight distance is user-supplied.
-Actions earn simulated credits. Transfers and certificates are local examples with no external effect.
-The budget scales from the 30-day setting. Comparison periods are consecutive windows of equal length.
+## Verification
 
-## Optional Go service integration
+Run from the repository root with the local server running. Chrome is required for
+the browser suites. The first two commands each create two independent test accounts
+using random passwords and reserved example.invalid addresses. They write records,
+including an internal transfer and an activity certificate. Use an isolated database
+unless intentionally testing the deployment. Remove CHECK_PDF if pdftotext is absent.
 
-The integration is experimental. It requires all six running services, initialized databases,
-matching JWT configuration and suitable emission factors. Do not publish development credentials.
+```sh
+CHECK_PDF=1 node cloud/check.mjs http://localhost:5194
+node web/live.mjs http://localhost:5193
+node web/smoke.mjs 'http://localhost:5193/?offline'
+go test ./cloud/... ./services/calculator/... ./services/certifier/... ./services/reporting/... ./services/tracker/... ./services/user-auth/... ./services/wallet/... ./shared/...
+```
 
-- Run `VITE_GATEWAY=local npm run dev` to use Vite's development proxy. The proxy maps
-  calculator, tracker, wallet, auth, reports and certificates to localhost ports 8081 through 8086.
-- For a gateway matching `../api-gateway/nginx.conf`, set `VITE_GATEWAY` to its HTTPS origin
-  without a trailing slash before building. The client repeats service prefixes because
-  that config strips the first one. The reporting service uses the inner path `/reports/`.
-  Compose uses different Traefik routing. The local proxy bypasses it.
-- API mode starts on sign-in. Tokens stay in memory. Reload to start another session.
-  The UI reads account history at login and after writes. Browser exports remain available.
-  Server-side PDF requests appear in the reports list. Sign-out clears the client session.
-- Keep the public deployment in demo mode until testing the full stack and reviewing authentication,
-  credit settlement, emission factors and certificate issuance. Never put secrets in VITE variables.
+The live suites use 56.51 kWh from Hébrail and Bérard's
+[UCI household power dataset](https://doi.org/10.24432/C58K54).
+For 17 December 2006, sum all 1,440 one-minute Global_active_power values (kW)
+and divide by 60. The tests replay that daily input at the current timestamp.
+The expected 25.43 kg is an estimate using the application's global factor of
+0.45 kg/kWh. Other activity inputs are fixtures.
+
+## Deployment
+
+Link `web/` to the existing Vercel project. Configure GL_DSN and GL_SECRET as
+sensitive production environment variables. Migrate the target using the Go
+command above before deploying. The staging script copies an allowlist of browser
+files and Go packages into a new directory, resolving the workspace as a single
+Go module for the Vercel builder. It excludes local environment files.
+
+```sh
+stage="$(mktemp -d)/app"
+python3 cloud/stage.py "$stage"
+(cd "$stage" && vercel deploy --prod --skip-domain)
+```
+
+Check the staged /api/v1/health endpoint, then promote the checked deployment using
+`vercel promote`. Deploying only the web directory would remove the API.

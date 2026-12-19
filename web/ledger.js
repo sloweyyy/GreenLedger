@@ -50,7 +50,12 @@ export const kinds = [
     "km",
     0.158,
     "flight",
-    (_, route) => ({ ...route, flight_class: "economy", is_round_trip: false }),
+    (distance_km, route) => ({
+      distance_km,
+      ...route,
+      flight_class: "economy",
+      is_round_trip: false,
+    }),
   ],
 ];
 export function day(offset = 0, date = new Date()) {
@@ -108,14 +113,21 @@ export function demo() {
     ],
   };
 }
-export const base = import.meta.env?.VITE_GATEWAY;
+export const base = new URLSearchParams(location.search).has("offline")
+  ? undefined
+  : import.meta.env?.VITE_GATEWAY;
+export const hosted = base === "hosted";
+if (hosted)
+  [0.21, 0.45, 0.5, 0.8, 2, 0, 0, 0, 0.15].forEach(
+    (factor, i) => (kinds[i][3] = factor),
+  );
 export async function api(path, token, body) {
   const service = path.split("/")[0];
   const route =
     service === "reporting" ? path.replace("reporting", "reports") : path;
   const url =
-    base === "local"
-      ? "/api/v1/" + route
+    hosted || base === "local"
+      ? "/api/v1/" + (hosted ? route.replace(/\/(?=\?|$)/, "") : route)
       : base + "/api/v1/" + service + "/" + route;
   const res = await fetch(url, {
     method: body ? "POST" : "GET",
@@ -126,7 +138,11 @@ export async function api(path, token, body) {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   });
-  const result = await res.json();
+  if (res.ok && res.headers.get("Content-Type")?.includes("application/pdf"))
+    return res.blob();
+  const result = await res.json().catch(() => {
+    throw Error("Server unavailable (" + res.status + ")");
+  });
   if (!res.ok) throw Error(result.error || "Request failed");
   return result;
 }
@@ -152,6 +168,10 @@ export async function loadAccount(token) {
   const rows = calc.flatMap((c) =>
     (c.activities?.length ? c.activities : [{ co2_kg: c.total_co2_kg }]).map(
       (a, i) => {
+        let details = {};
+        try {
+          details = JSON.parse(a.activity_data || "{}");
+        } catch {}
         const k =
           a.activity_type === "purchase" &&
           JSON.stringify(a.activity_data).includes("clothing")
@@ -159,8 +179,18 @@ export async function loadAccount(token) {
             : kinds.findIndex((x) => x[4] === a.activity_type);
         return {
           id: c.id + "-" + i,
+          stamp: c.created_at,
+          qty:
+            details.distance_km ??
+            details.kwh_usage ??
+            details.price_usd ??
+            details.consumption,
+
           k: k < 0 ? 4 : k,
-          name: a.activity_type?.replaceAll("_", " ") || "Calculation",
+          name:
+            kinds[k]?.[0] ||
+            a.activity_type?.replaceAll("_", " ") ||
+            "Calculation",
           date: day(0, c.created_at),
           kg: Number(a.co2_kg),
         };
@@ -170,6 +200,7 @@ export async function loadAccount(token) {
   for (const a of activities)
     rows.push({
       id: a.id,
+      stamp: a.created_at,
       k: kinds.findIndex((x) => x[4] === a.activity_type),
       name: a.description,
       date: day(0, a.created_at),
@@ -178,7 +209,7 @@ export async function loadAccount(token) {
     });
   return {
     reports,
-    rows: rows.sort((a, b) => b.date.localeCompare(a.date)),
+    rows: rows.sort((a, b) => b.stamp.localeCompare(a.stamp)),
     available: Number(wallet.available_credits),
     tx: transactions.map((t) => ({
       name: t.description,

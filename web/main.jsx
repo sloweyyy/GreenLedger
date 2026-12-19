@@ -37,6 +37,7 @@ import "./style.css";
 import {
   api,
   base,
+  hosted,
   balance,
   loadAccount,
   categories,
@@ -355,62 +356,81 @@ function App() {
   const warning = error && <p role="alert">{error}</p>;
   if (base && !session)
     return (
-      <div className="login card">
-        {brand}
-        <h2>{register ? "Create account" : "Sign in"}</h2>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const body = Object.fromEntries(new FormData(e.target));
-            run(async () => {
-              const s = await api(
-                register ? "auth/register" : "auth/login",
-                null,
-                body,
-              );
-              if (!s.access_token) {
-                signup(false);
-                notify("Account created. Sign in to continue.");
-                return;
-              }
-              update(await loadAccount(s.access_token));
-              login(s);
-            });
-          }}
-        >
-          {register && (
-            <>
-              <label>
-                First name
-                <input required name="first_name" />
-              </label>
-              <label>
-                Last name
-                <input required name="last_name" />
-              </label>
-              <label>
-                Username
-                <input required minLength={3} name="username" />
-              </label>
-            </>
-          )}
-          <label>
-            Email
-            <input name="email" type="email" required />
-          </label>
-          <label>
-            Password
-            <input name="password" type="password" required minLength={8} />
-          </label>
-          {warning}
-          {notice}
-          <button className="primary" disabled={busy}>
-            {register ? "Register" : "Sign in"}
-          </button>
-          <button type="button" onClick={() => signup(!register)}>
-            {register ? "Back to sign in" : "Create account"}
-          </button>
-        </form>
+      <div className="authpage">
+        <div className="login card">
+          {brand}
+          <h2>{register ? "Create account" : "Sign in"}</h2>
+          <p>Track your footprint and activity credits across devices.</p>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const body = Object.fromEntries(new FormData(e.target));
+              run(async () => {
+                const s = await api(
+                  register ? "auth/register" : "auth/login",
+                  null,
+                  body,
+                );
+                if (!s.access_token) {
+                  signup(false);
+                  notify("Account created. Sign in to continue.");
+                  return;
+                }
+                update(await loadAccount(s.access_token));
+                configure({
+                  name: "",
+                  goal:
+                    Number(localStorage.getItem("gl-budget-" + s.user.id)) ||
+                    400,
+                });
+                login(s);
+              });
+            }}
+          >
+            {register && (
+              <>
+                <label>
+                  First name
+                  <input required name="first_name" />
+                </label>
+                <label>
+                  Last name
+                  <input required name="last_name" />
+                </label>
+                <label>
+                  Username
+                  <input required minLength={3} name="username" />
+                </label>
+              </>
+            )}
+            <label>
+              Email
+              <input name="email" type="email" required autoComplete="email" />
+            </label>
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                required
+                minLength={8}
+                autoComplete={register ? "new-password" : "current-password"}
+              />
+              <small>At least 8 characters</small>
+            </label>
+            {warning}
+            {notice}
+            <button className="primary" disabled={busy}>
+              {busy ? "Connecting…" : register ? "Register" : "Sign in"}
+            </button>
+            <button type="button" onClick={() => signup(!register)}>
+              {register ? "Back to sign in" : "Create account"}
+            </button>
+          </form>
+          <a href="?offline" className="offline">
+            Explore demo or open local workspace →
+          </a>
+        </div>
       </div>
     );
   const name = base
@@ -440,11 +460,11 @@ function App() {
     run(async () => {
       if (base) {
         await api(path, session.access_token, body);
-        show("");
         try {
           update(await loadAccount(session.access_token));
         } catch {
           login(null);
+          show("");
           fail("Saved. Sign in again to refresh your data.");
           return;
         }
@@ -671,7 +691,11 @@ function App() {
               <div className="big">
                 {fmt(credits)} <span>credits</span>
               </div>
-              {!base && <p>Simulated credits · No monetary value</p>}
+              <p>
+                {base
+                  ? "Internal activity credits · No monetary value"
+                  : "Simulated credits · No monetary value"}
+              </p>
             </section>
             <section className="card">
               <h2>Transactions</h2>
@@ -695,7 +719,13 @@ function App() {
         )}
         {page === 4 && (
           <section className="card">
-            <h2>{base ? "Certificates" : "Sample certificates"}</h2>
+            <h2>{base ? "Activity certificates" : "Sample certificates"}</h2>
+            {base && (
+              <p>
+                Internal rewards only. These records do not certify carbon
+                offsets.
+              </p>
+            )}
             {!data.certs.length && <p>No certificates yet.</p>}
             {data.certs.map((c) => (
               <button
@@ -766,7 +796,29 @@ function App() {
             {data.reports.map((r) => (
               <div key={r.id} className="line between">
                 {r.title || r.type}
-                <span>{r.status}</span>
+                {hosted && r.status === "completed" ? (
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        const file = await api(
+                          "reporting/" + r.id + "/download",
+                          session.access_token,
+                        );
+                        const a = document.createElement("a");
+                        a.href = URL.createObjectURL(file);
+                        a.download = "GreenLedger-" + r.id + ".pdf";
+                        a.click();
+                        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                      })
+                    }
+                  >
+                    <Download />
+                    Download
+                  </button>
+                ) : (
+                  <span>{r.status}</span>
+                )}
               </div>
             ))}
           </section>
@@ -817,7 +869,8 @@ function App() {
                   issue
                     ? {
                         user_id,
-                        type: "offset",
+                        type: "reduction",
+                        vintage_year: new Date().getFullYear(),
                         project_name: target,
                         carbon_offset: amount,
                         credits_used: amount,
@@ -849,11 +902,21 @@ function App() {
             >
               <p>
                 {fmt(credits)} credits available.{" "}
-                {!base && "Simulation only. No real credits or offsets."}
+                {base
+                  ? "Internal points only. No verified offsets."
+                  : "Simulation only. No real credits or offsets."}
               </p>
               <label>
                 {issue ? "Project name" : "Recipient user ID"}
-                <input name="target" required maxLength={90} />
+                <input
+                  name="target"
+                  readOnly={hosted && issue}
+                  defaultValue={
+                    hosted && issue ? "GreenLedger activity rewards" : ""
+                  }
+                  required
+                  maxLength={90}
+                />
               </label>
               <label>
                 Credits
@@ -880,10 +943,16 @@ function App() {
                     name: f.get("name")?.trim() || name,
                     goal: +f.get("goal"),
                   };
-                localStorage.setItem(
-                  personal ? "personal-prefs" : "gl-prefs",
-                  JSON.stringify(next),
-                );
+                if (base)
+                  localStorage.setItem(
+                    "gl-budget-" + user_id,
+                    String(next.goal),
+                  );
+                else
+                  localStorage.setItem(
+                    personal ? "personal-prefs" : "gl-prefs",
+                    JSON.stringify(next),
+                  );
                 configure(next);
                 open("");
                 notify("Settings saved");
@@ -911,13 +980,31 @@ function App() {
                   defaultValue={prefs.goal}
                 />
               </label>
-              <small>Other periods use the same daily allowance.</small>
+              <small>
+                Budget saved on this device. Other periods use the same daily
+                allowance.
+              </small>
               <button className="primary">Save changes</button>
+              {base && (
+                <label>
+                  Your user ID
+                  <input
+                    readOnly
+                    value={user_id}
+                    onFocus={(e) => e.target.select()}
+                  />
+                </label>
+              )}
               {base ? (
                 <button
                   type="button"
                   onClick={() => {
+                    api("auth/logout", null, {
+                      refresh_token: session.refresh_token,
+                    }).catch(() => {});
                     login(null);
+                    update(null);
+                    signup(false);
                     open("");
                     go(0);
                   }}
@@ -926,6 +1013,11 @@ function App() {
                 </button>
               ) : (
                 <>
+                  {import.meta.env.VITE_GATEWAY && (
+                    <a href="/" className="offline">
+                      Sign in to your online account
+                    </a>
+                  )}
                   <button type="button" onClick={switchMode}>
                     {personal
                       ? "Switch to demo"
