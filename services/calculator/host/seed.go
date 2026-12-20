@@ -3,10 +3,11 @@ package host
 import (
 	"context"
 	"fmt"
+	"time"
+
 	"github.com/sloweyyy/GreenLedger/services/calculator/internal/models"
 	"github.com/sloweyyy/GreenLedger/services/calculator/internal/repository"
 	sharedLogger "github.com/sloweyyy/GreenLedger/shared/logger"
-	"time"
 )
 
 func InitializeEmissionFactors(ctx context.Context, repo *repository.EmissionFactorRepository, logger *sharedLogger.Logger) error {

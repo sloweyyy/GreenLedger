@@ -19,6 +19,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+	glog "gorm.io/gorm/logger"
+
 	calc "github.com/sloweyyy/GreenLedger/services/calculator/host"
 	cert "github.com/sloweyyy/GreenLedger/services/certifier/host"
 	report "github.com/sloweyyy/GreenLedger/services/reporting/host"
@@ -28,9 +32,6 @@ import (
 	"github.com/sloweyyy/GreenLedger/shared/database"
 	"github.com/sloweyyy/GreenLedger/shared/logger"
 	"github.com/sloweyyy/GreenLedger/shared/middleware"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
-	glog "gorm.io/gorm/logger"
 )
 
 var mu sync.Mutex

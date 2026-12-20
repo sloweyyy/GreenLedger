@@ -49,7 +49,7 @@ deps = subprocess.check_output(
 )
 mods = sorted({m for m in deps.splitlines() if len(m.split()) == 2})
 (dest / "go.mod").write_text(
-    "module github.com/sloweyyy/GreenLedger\n\ngo 1.25.0\n\nrequire (\n"
+    "module github.com/sloweyyy/GreenLedger\n\ngo 1.26.0\n\nrequire (\n"
     + "\n".join(mods)
     + "\n)\n"
 )

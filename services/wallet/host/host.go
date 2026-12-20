@@ -3,7 +3,9 @@ package host
 
 import (
 	"context"
+
 	"github.com/shopspring/decimal"
+
 	"github.com/sloweyyy/GreenLedger/services/wallet/internal/handler"
 	"github.com/sloweyyy/GreenLedger/services/wallet/internal/models"
 	"github.com/sloweyyy/GreenLedger/services/wallet/internal/repository"

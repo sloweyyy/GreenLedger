@@ -4,13 +4,14 @@ package main
 import (
 	"context"
 	"fmt"
-	"github.com/sloweyyy/GreenLedger/services/tracker/host"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/sloweyyy/GreenLedger/services/tracker/host"
 
 	"github.com/gin-gonic/gin"
 
