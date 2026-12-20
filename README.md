@@ -1,11 +1,19 @@
 # 🌱 GreenLedger
 
-A comprehensive carbon footprint tracking and carbon credit management platform built with Go microservices architecture.
+Track your carbon footprint, log low-carbon activities, and export reports. GreenLedger uses a React dashboard and six Go services.
 
 [![Go Version](https://img.shields.io/badge/Go-1.21+-00ADD8?style=for-the-badge&logo=go)](https://golang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker)](https://www.docker.com/)
 [![Microservices](https://img.shields.io/badge/Architecture-Microservices-FF6B6B?style=for-the-badge)](https://microservices.io/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+
+## Demo
+
+[Open GreenLedger](https://greenledger.slowey.dev) · [Try sample data without signing in](https://greenledger.slowey.dev/?offline) · [Watch the full walkthrough (39 seconds, MP4)](docs/demo/greenledger-demo.mp4)
+
+[![GreenLedger walkthrough showing a 24 km drive, a 12 km bike ride, the wallet, an activity certificate and a PDF report](docs/demo/greenledger-demo.gif)](docs/demo/greenledger-demo.mp4)
+
+Recorded on the live app with a test account and sample activities. The bike ride earns six credits, two of which go toward an activity certificate. These credits are internal rewards and do not represent verified carbon offsets.
 
 ## 🚀 Features
 
