@@ -9,11 +9,13 @@ Track your carbon footprint, log low-carbon activities, and export reports. Gree
 
 ## Demo
 
-[Open GreenLedger](https://greenledger.slowey.dev) · [Try sample data without signing in](https://greenledger.slowey.dev/?offline) · [Watch the full walkthrough (39 seconds, MP4)](docs/demo/greenledger-demo.mp4)
+[**Watch the 43-second product demo**](docs/demo/greenledger-presentation.mp4) · [English subtitles](docs/demo/greenledger-presentation.en.srt) · [Original screen recording](docs/demo/greenledger-demo.mp4)
 
-[![GreenLedger walkthrough showing a 24 km drive, a 12 km bike ride, the wallet, an activity certificate and a PDF report](docs/demo/greenledger-demo.gif)](docs/demo/greenledger-demo.mp4)
+[![GreenLedger dashboard, emissions estimate for a 24 km drive, and activity log for a 12 km bike ride](docs/demo/greenledger-preview.gif)](docs/demo/greenledger-presentation.mp4)
 
-Recorded on the live app with a test account and sample activities. The bike ride earns six credits, two of which go toward an activity certificate. These credits are internal rewards and do not represent verified carbon offsets.
+The demo follows two trips from the activity log to a PDF report. The drive adds about 5 kg of estimated emissions. The bike ride earns six credits. These are internal rewards and do not offset emissions.
+
+[Try the sample dashboard](https://greenledger.slowey.dev/?offline) · [Sign in to GreenLedger](https://greenledger.slowey.dev)
 
 ## 🚀 Features
 

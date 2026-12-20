@@ -1,0 +1,39 @@
+1
+00:00:00,450 --> 00:00:04,390
+What does your day add up to?
+
+2
+00:00:04,920 --> 00:00:09,300
+Start with a breakdown of your estimated emissions.
+
+3
+00:00:09,720 --> 00:00:14,090
+A 24 km drive adds about 5 kg of CO₂e.
+
+4
+00:00:14,520 --> 00:00:18,980
+Now log a 12 km bike ride.
+
+5
+00:00:19,320 --> 00:00:23,780
+The ride earns six credits and brings the balance to eight.
+
+6
+00:00:24,120 --> 00:00:26,600
+Use two credits for an activity certificate.
+
+7
+00:00:26,660 --> 00:00:28,630
+It has no carbon offset value.
+
+8
+00:00:28,920 --> 00:00:33,390
+Download a PDF for the last 30 days.
+
+9
+00:00:33,720 --> 00:00:38,190
+The report shows how each activity contributes to the total.
+
+10
+00:00:38,850 --> 00:00:42,980
+Explore GreenLedger with sample data.
