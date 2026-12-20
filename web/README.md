@@ -1,9 +1,9 @@
 # GreenLedger web and hosted API
 
-[Open the app](https://greenledger-ui-three.vercel.app) or use the [offline workspace](https://greenledger-ui-three.vercel.app/?offline).
+[Open the app](https://greenledger.slowey.dev) or use the [offline workspace](https://greenledger.slowey.dev/?offline).
 Sign in to use persistent service data. Refreshing the tab requires signing in again.
 The browser keeps the budget preference per account and device. The offline demo and
-personal data remain separate in localStorage. Nothing imports those records automatically.
+personal data remain separate in localStorage. Nothing imports those records automatically. Records created on the [original offline workspace](https://greenledger-ui-three.vercel.app/?offline) remain on that origin.
 
 ## Architecture
 
