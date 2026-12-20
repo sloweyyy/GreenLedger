@@ -27,6 +27,10 @@ import {
   Coins,
   Eye,
   EyeOff,
+  ArrowDownLeft,
+  SlidersHorizontal,
+  Check,
+  FileText,
   Download,
   ArrowUpRight,
   ChevronRight,
@@ -42,6 +46,7 @@ import {
   balance,
   loadAccount,
   categories,
+  palette,
   kinds,
   day,
   demo,
@@ -53,8 +58,8 @@ const pages = [
   ["Overview", LayoutDashboard, "Your carbon impact at a glance."],
   ["Activities", Activity, "Explore your emissions and climate actions."],
   ["Calculator", Calculator, "Estimate the footprint of an activity."],
-  ["Wallet", Wallet, "Manage your carbon credits."],
-  ["Certificates", Award, "Review your activity certificates."],
+  ["Wallet", Wallet, "Track rewards, transfers and spending."],
+  ["Certificates", Award, "Use activity credits to create a personal record."],
   ["Reports", ChartNoAxesCombined, "Summarize and export your activity data."],
 ];
 const icons = [
@@ -107,14 +112,37 @@ function Dialog({ title, close, children }) {
     </dialog>
   );
 }
-function Log({ save, busy, calculator = false }) {
+const amountText = (n) =>
+  Number(n.toFixed(4)).toLocaleString("en-US", { maximumFractionDigits: 4 });
+const hostedFactors = [0.21, 0.45, 0.5, 0.8, 2, 0, 0, 0, 0.15];
+const presets = [
+  [5, 10, 24],
+  [10, 50, 100],
+  [20, 50, 100],
+  [25, 50, 100],
+  [1, 5, 10],
+  [5, 12, 20],
+  [1, 3, 5],
+  [1, 5, 10],
+  [300, 1000, 2000],
+];
+function Log({ save, busy, calculator = false, budget }) {
   const [k, choose] = useState(0),
     [qty, input] = useState(""),
     [when, setDate] = useState(day());
-  const [name, , unit, factor] = kinds[k];
+  const [name, , unit, localFactor] = kinds[k];
+  const factor = hosted ? hostedFactors[k] : localFactor;
+  const reward = hosted ? { 5: 0.5, 6: 0.3, 7: 0.1 }[k] : 0.1;
+  const result = Math.max(0, +qty) * (factor || reward);
+  const Icon = icons[k];
+  function setKind(i) {
+    choose(i);
+    input("");
+  }
   const flight = kinds[k][4] === "flight";
   return (
     <form
+      className={calculator ? "calculator" : "quicklog"}
       onSubmit={(e) => {
         e.preventDefault();
         const fields = new FormData(e.currentTarget);
@@ -139,93 +167,195 @@ function Log({ save, busy, calculator = false }) {
         });
       }}
     >
-      <label>
-        Activity type
-        <select
-          value={k}
-          onChange={(e) => {
-            choose(+e.target.value);
-            input("");
-          }}
-        >
-          {kinds.map(([title], i) => (
-            <option key={i} value={i}>
-              {title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {flight ? "One-way distance" : "Amount"} ({unit})
-        <input
-          required
-          type="number"
-          min={factor ? ".01" : "1"}
-          max="1000000"
-          step={factor ? ".01" : "1"}
-          value={qty}
-          placeholder="Enter amount"
-          onChange={(e) => input(e.target.value)}
-        />
-      </label>
-      {flight && (
-        <div className="flex">
-          <label>
-            From (IATA)
-            <input
-              required
-              name="from"
-              pattern="[A-Za-z]{3}"
-              placeholder="SGN"
-            />
-          </label>
-          <label>
-            To (IATA)
-            <input required name="to" pattern="[A-Za-z]{3}" placeholder="HAN" />
-          </label>
-        </div>
-      )}
-      {!base && (
-        <label>
-          Date
-          <input
-            required
-            type="date"
-            value={when}
-            max={day()}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </label>
-      )}
-      <div className="estimate">
-        {factor ? (
+      <div className={calculator ? "card entry" : "entry"}>
+        {calculator && (
           <>
-            Estimated emissions<h2>{fmt(qty * factor)} kg CO₂e</h2>
-            <small>
-              Illustrative factor · {factor} kg CO₂e per {unit}
-              {base ? " · Server calculates final value" : ""}
-            </small>
-          </>
-        ) : (
-          <>
-            Climate action
-            <p>
-              {base
-                ? "Credits depend on verification."
-                : fmt(qty * 0.1) + " simulated credits"}
-              . No emissions deducted.
-            </p>
+            <h2>Activity details</h2>
+            <div className="picker" role="group" aria-label="Quick selection">
+              {kinds.map(([label], i) => {
+                const Glyph = icons[i];
+                return (
+                  <button
+                    type="button"
+                    key={label}
+                    aria-pressed={k === i}
+                    onClick={() => setKind(i)}
+                  >
+                    <Glyph />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </>
         )}
+        <label>
+          Activity type
+          <select value={k} onChange={(e) => setKind(+e.target.value)}>
+            {kinds.map(([title], i) => (
+              <option key={i} value={i}>
+                {title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="quantity">
+          {flight ? "One-way distance" : "Amount"} ({unit})
+          <input
+            required
+            type="number"
+            min={factor ? ".01" : "1"}
+            max="1000000"
+            step={factor ? ".01" : "1"}
+            value={qty}
+            placeholder="Enter amount"
+            onChange={(e) => input(e.target.value)}
+          />
+        </label>
+        <div className="preset flex">
+          {presets[k].map((val) => (
+            <button
+              key={val}
+              type="button"
+              aria-pressed={qty === String(val)}
+              onClick={() => input(String(val))}
+            >
+              {val} {unit}
+            </button>
+          ))}
+        </div>
+        {flight && (
+          <div className="flex">
+            <label>
+              From (IATA)
+              <input
+                required
+                name="from"
+                pattern="[A-Za-z]{3}"
+                placeholder="SGN"
+              />
+            </label>
+            <label>
+              To (IATA)
+              <input
+                required
+                name="to"
+                pattern="[A-Za-z]{3}"
+                placeholder="HAN"
+              />
+            </label>
+          </div>
+        )}
+        {!base && (
+          <label className="when">
+            Date
+            <input
+              required
+              type="date"
+              value={when}
+              max={day()}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </label>
+        )}
       </div>
-      <button disabled={busy} className="primary">
-        <Plus />
-        {calculator ? "Save to activities" : "Log activity"}
-      </button>
+      <div className={calculator ? "result card" : "result"}>
+        <div className="estimate" aria-live="polite">
+          <div className="flex">
+            <span className="badge glass">
+              <Icon />
+            </span>
+            {factor ? "Estimated emissions" : "Estimated reward"}
+          </div>
+          <h2>
+            {amountText(result)} <span>{factor ? "kg CO₂e" : "credits"}</span>
+          </h2>
+          <small>
+            {factor
+              ? (hosted ? "Default" : "Illustrative") +
+                " factor · " +
+                factor +
+                " kg CO₂e per " +
+                unit
+              : reward +
+                " " +
+                (base ? "" : "simulated ") +
+                "credits per " +
+                unit}
+          </small>
+        </div>
+        {calculator && (
+          <div className="math">
+            <div className="between">
+              <span>{name}</span>
+              <strong>
+                {qty || 0} {unit}
+              </strong>
+            </div>
+            {factor ? (
+              <>
+                <div className="between">
+                  <span>Share of 30-day budget</span>
+                  <strong>{fmt((100 * result) / budget)}%</strong>
+                </div>
+                <progress
+                  aria-label="Share of 30-day budget"
+                  value={Math.min(result, budget)}
+                  max={budget}
+                />
+              </>
+            ) : (
+              <p>
+                Activity credits go to your wallet. They leave your emissions
+                total unchanged.
+              </p>
+            )}
+            <small>
+              {base
+                ? "The server confirms the final amount when you save."
+                : "Saved in this browser only."}
+            </small>
+          </div>
+        )}
+        <button disabled={busy} className="primary">
+          <Plus />
+          {busy
+            ? "Saving…"
+            : calculator
+              ? "Save to activities"
+              : "Log activity"}
+        </button>
+      </div>
     </form>
   );
 }
-function ActivityList({ rows, detail }) {
+function Segments({ items, value, set, label }) {
+  return (
+    <div className="segments flex" role="group" aria-label={label}>
+      {items.map((item) => (
+        <button
+          key={item}
+          aria-pressed={item === value}
+          onClick={() => set(item)}
+        >
+          {item}
+        </button>
+      ))}
+    </div>
+  );
+}
+function Empty({ Icon, title, children }) {
+  return (
+    <div className="empty">
+      <span className="badge">
+        <Icon />
+      </span>
+      <h3>{title}</h3>
+      {children}
+    </div>
+  );
+}
+function ActivityList({ rows, detail, empty }) {
   return rows.length ? (
     <div>
       {rows.map((r) => {
@@ -248,7 +378,11 @@ function ActivityList({ rows, detail }) {
       })}
     </div>
   ) : (
-    <p>No activities match this view.</p>
+    empty || (
+      <Empty Icon={Activity} title="No activities yet">
+        <p>Log a trip, a purchase or a climate action to get started.</p>
+      </Empty>
+    )
   );
 }
 function download(rows, format) {
@@ -288,6 +422,96 @@ function download(rows, format) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function Report({ rows, days, goal, total }) {
+  return (
+    <section className="card report">
+      <div>
+        <div className="flex">
+          <FileText />
+          Carbon footprint report
+        </div>
+        <h2>
+          {fmt(total)} <span>kg CO₂e</span>
+        </h2>
+        <p>
+          {date(day(days - 1))} – {date(day())} · {rows.length} activities
+        </p>
+        <div className="flex exports">
+          {["CSV", "JSON", "PDF"].map((f) => (
+            <button key={f} onClick={() => download(rows, f)}>
+              <Download />
+              {f === "PDF" ? "Print / PDF" : f}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="shares">
+        <h2>Emissions by category</h2>
+        {categories.map((category, i) => {
+          const amount = sum(rows.filter((r) => (kinds[r.k]?.[1] ?? 4) === i));
+          return (
+            <div key={category}>
+              <span>{category}</span>
+              <div>
+                <i
+                  style={{
+                    width: (total ? (amount / total) * 100 : 0) + "%",
+                    backgroundColor: palette[i],
+                  }}
+                />
+              </div>
+              <strong>{fmt(amount)} kg</strong>
+            </div>
+          );
+        })}
+        <p>
+          {fmt(Math.abs(goal - total))} kg{" "}
+          {total > goal ? "over budget" : "left in your budget"}
+        </p>
+      </div>
+    </section>
+  );
+}
+function Emblem() {
+  return (
+    <svg viewBox="0 0 160 160" className="emblem" aria-hidden="true">
+      {Array.from({ length: 36 }, (_, i) => (
+        <ellipse
+          key={i}
+          cx="80"
+          cy="80"
+          rx="46"
+          ry="76"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth=".65"
+          transform={`rotate(${i * 5} 80 80)`}
+        />
+      ))}
+      <image href="/leaf.svg" x="53" y="53" width="54" height="54" />
+    </svg>
+  );
+}
+function Certificate({ item }) {
+  return (
+    <div className="paper">
+      <div className="between">
+        <span>GreenLedger</span>
+        <span className="stamp">
+          <Check size={14} />
+          {item.status}
+        </span>
+      </div>
+      <Emblem />
+      <small>{base ? "Activity certificate" : "Sample certificate"}</small>
+      <h3>{item.name}</h3>
+      <p>
+        {amountText(item.amount)} credits · {item.date}
+      </p>
+      <small>{item.id}</small>
+    </div>
+  );
+}
 function App() {
   const personal = !base && localStorage.getItem("gl-mode") === "personal";
   const storageKey = personal ? "gl-local-v1" : "gl-demo-v1";
@@ -308,6 +532,8 @@ function App() {
     [menu, toggle] = useState(false),
     [modal, show] = useState(""),
     [days, period] = useState(30),
+    [scope, setScope] = useState("All"),
+    [direction, setDirection] = useState("All"),
     [query, search] = useState(""),
     [category, filter] = useState("All categories"),
     [selected, select] = useState(null),
@@ -345,6 +571,8 @@ function App() {
   }
   function go(i, c = "All categories") {
     setPage(i);
+    setScope("All");
+    setDirection("All");
     toggle(false);
     filter(c);
     search("");
@@ -413,14 +641,16 @@ function App() {
           >
             {register && (
               <>
-                <label>
-                  First name
-                  <input required name="first_name" />
-                </label>
-                <label>
-                  Last name
-                  <input required name="last_name" />
-                </label>
+                <div className="names">
+                  <label>
+                    First name
+                    <input required name="first_name" />
+                  </label>
+                  <label>
+                    Last name
+                    <input required name="last_name" />
+                  </label>
+                </div>
                 <label>
                   Username
                   <input required minLength={3} name="username" />
@@ -560,12 +790,20 @@ function App() {
         : "Activity saved",
     );
   }
+  const transactions = data.tx
+    .filter(
+      (t) =>
+        direction === "All" ||
+        (direction === "Incoming" ? t.amount > 0 : t.amount < 0),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
   const issue = modal === "Issue certificate";
   const list = rows.filter(
     (r) =>
       (category === "All categories" ||
         category === categories[kinds[r.k]?.[1] ?? 4]) &&
-      r.name.toLowerCase().includes(query.toLowerCase()),
+      (scope === "All" || (scope === "Emissions" ? r.kg > 0 : !r.kg)) &&
+      r.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
     <>
@@ -666,7 +904,7 @@ function App() {
                 <span className="demo">{personal ? "Local" : "Demo"}</span>
               )}
             </h1>
-            {page !== 0 && <p>{sub}</p>}
+            {page !== 0 && <p className={page === 2 ? "desktop" : ""}>{sub}</p>}
           </div>
           <div className="flex controls">
             {[0, 1, 5].includes(page) && (
@@ -733,9 +971,17 @@ function App() {
         {page === 1 && (
           <section className="card">
             <div className="between filters">
-              <label className="flex">
+              <Segments
+                label="Filter activities"
+                items={["All", "Emissions", "Actions"]}
+                value={scope}
+                set={setScope}
+              />
+              <label className="flex find">
                 <Search />
                 <input
+                  aria-label="Search activities"
+                  type="search"
                   placeholder="Search activities"
                   value={query}
                   onChange={(e) => search(e.target.value)}
@@ -748,24 +994,39 @@ function App() {
                 set={filter}
               />
             </div>
-            <ActivityList rows={list} detail={detail} />
+            <div className="between count">
+              <strong>
+                {list.length} {list.length === 1 ? "activity" : "activities"}
+              </strong>
+              <span>{fmt(sum(list))} kg CO₂e</span>
+            </div>
+            <ActivityList
+              rows={list}
+              detail={detail}
+              empty={
+                <Empty Icon={Search} title="No matching activities">
+                  {query || scope !== "All" || category !== "All categories" ? (
+                    <button onClick={() => go(1)}>Clear filters</button>
+                  ) : (
+                    <p>Log an activity or choose another date range.</p>
+                  )}
+                </Empty>
+              }
+            />
           </section>
         )}
         {page === 2 && (
-          <section className="card narrow">
-            <h2>Footprint calculator</h2>
-            <Log calculator {...{ save, busy }} />
-          </section>
+          <Log calculator budget={prefs.goal} {...{ save, busy }} />
         )}
         {page === 3 && (
           <>
-            <section className="hero">
+            <section className="hero wallet">
               <div className="flex">
                 <Coins />
                 Available balance
               </div>
               <div className="big">
-                {fmt(credits)} <span>credits</span>
+                {amountText(credits)} <span>credits</span>
               </div>
               <p>
                 {base
@@ -774,78 +1035,85 @@ function App() {
               </p>
             </section>
             <section className="card">
-              <h2>Transactions</h2>
-              {!data.tx.length && <p>No transactions yet.</p>}
-              {[...data.tx]
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map((t, i) => (
-                  <div className="between line" key={i}>
-                    <div>
-                      {t.name}
-                      <small>{t.date}</small>
-                    </div>
-                    <strong>
-                      {t.amount > 0 ? "+" : ""}
-                      {fmt(t.amount)} credits
-                    </strong>
+              <div className="between filters">
+                <h2>Transactions</h2>
+                <Segments
+                  label="Filter transactions"
+                  items={["All", "Incoming", "Outgoing"]}
+                  value={direction}
+                  set={setDirection}
+                />
+              </div>
+              {!transactions.length && (
+                <Empty Icon={Wallet} title="No transactions here">
+                  <p>Log a walk or bike ride to earn credits.</p>
+                </Empty>
+              )}
+              {transactions.map((t, i) => (
+                <div className="line transaction" key={i}>
+                  <span className="badge">
+                    {t.amount > 0 ? <ArrowDownLeft /> : <ArrowUpRight />}
+                  </span>
+                  <div>
+                    {t.name}
+                    <small>{t.date}</small>
                   </div>
-                ))}
+                  <strong className={t.amount > 0 ? "positive" : ""}>
+                    {t.amount > 0 ? "+" : ""}
+                    {amountText(t.amount)} credits
+                  </strong>
+                </div>
+              ))}
             </section>
           </>
         )}
         {page === 4 && (
-          <section className="card">
-            <h2>{base ? "Activity certificates" : "Sample certificates"}</h2>
-            {base && (
-              <p>
-                Internal rewards only. These records do not certify carbon
-                offsets.
-              </p>
-            )}
-            {!data.certs.length && <p>No certificates yet.</p>}
-            {data.certs.map((c) => (
-              <button
-                className="between line"
-                key={c.id}
-                onClick={() => {
-                  select(c);
-                  open("Certificate details");
-                }}
-              >
-                <div>
-                  {c.name}
-                  <small>
-                    {c.id} · {c.date}
-                  </small>
-                </div>
-                {c.status}
-                <ChevronRight />
+          <>
+            <section className="card between certificate-intro">
+              <div>
+                <h2>{amountText(credits)} credits available</h2>
+                <p>
+                  {base
+                    ? "These records recognize activity rewards."
+                    : "This workspace uses simulated credits."}{" "}
+                  Certificates have no cash value and do not offset emissions.
+                </p>
+              </div>
+              <button onClick={() => go(3)}>
+                View wallet <ArrowUpRight size={16} />
               </button>
-            ))}
-          </section>
-        )}
-        {page === 5 && (
-          <section className="card">
-            <h2>Carbon footprint report</h2>
-            <p>
-              {day(days - 1)} – {day()} · {rows.length} activities ·{" "}
-              {fmt(total)} kg CO₂e {!base && (personal ? "· Local" : "· Demo")}
-            </p>
-            <div className="flex exports">
-              {["CSV", "JSON", "PDF"].map((f) => (
-                <button key={f} onClick={() => download(rows, f)}>
-                  <Download />
-                  {f === "PDF" ? "Print / PDF" : f}
+            </section>
+            {!data.certs.length && (
+              <div className="card">
+                <Empty Icon={Award} title="No certificates yet">
+                  <p>
+                    {credits >= 0.1
+                      ? "Choose Issue certificate to spend credits."
+                      : "Log a climate action to earn your first credits."}
+                  </p>
+                </Empty>
+              </div>
+            )}
+            <section className="collection">
+              {data.certs.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    select(c);
+                    open("Certificate details");
+                  }}
+                >
+                  <Certificate item={c} />
                 </button>
               ))}
-            </div>
-            <ActivityList rows={rows} detail={detail} />
-          </section>
+            </section>
+          </>
         )}
+        {page === 5 && <Report {...{ rows, days, goal, total }} />}
         {page === 5 && base && (
-          <section className="card">
+          <section className="card archives">
             <div className="between">
-              <h2>Server reports</h2>
+              <h2>Saved reports</h2>
               <button
                 disabled={busy}
                 onClick={() =>
@@ -869,9 +1137,17 @@ function App() {
                 Request PDF
               </button>
             </div>
+            {!data.reports.length && (
+              <p>Request a PDF to keep a copy in your account.</p>
+            )}
             {data.reports.map((r) => (
               <div key={r.id} className="line between">
-                {r.title || r.type}
+                <div>
+                  {r.title || r.type}
+                  <small>
+                    {r.created_at && new Date(r.created_at).toLocaleString()}
+                  </small>
+                </div>
                 {hosted && r.status === "completed" ? (
                   <button
                     disabled={busy}
@@ -899,31 +1175,49 @@ function App() {
             ))}
           </section>
         )}
+        {page === 5 && (
+          <section className="card">
+            <h2>Activity history</h2>
+            <ActivityList rows={rows} detail={detail} />
+          </section>
+        )}
       </main>
       {modal && (
         <Dialog title={modal} close={() => open("")}>
           {modal === "Log activity" && <Log {...{ save, busy }} />}
           {modal === "Activity details" && (
             <>
-              <h3>{selected.name}</h3>
-              <p>
-                {selected.date} · {selected.qty} {kinds[selected.k]?.[2]}
-              </p>
-              <h2>{fmt(selected.kg)} kg CO₂e</h2>
+              <div className="paper receipt">
+                <span className="badge">
+                  {React.createElement(icons[selected.k] || Leaf)}
+                </span>
+                <h3>{selected.name}</h3>
+                <p>
+                  {selected.date} · {selected.qty} {kinds[selected.k]?.[2]}
+                </p>
+                <h2>
+                  {selected.kg
+                    ? amountText(selected.kg) + " kg CO₂e"
+                    : "Climate action"}
+                </h2>
+              </div>
+              <button
+                onClick={() => {
+                  open("");
+                  go(1, categories[kinds[selected.k]?.[1] ?? 4]);
+                }}
+              >
+                See related activities <ArrowRight size={16} />
+              </button>
             </>
           )}
           {modal === "Certificate details" && (
             <>
-              <h3>{selected.name}</h3>
+              <Certificate item={selected} />
               <p>
-                {selected.id} · {selected.status}
+                Activity record only. This certificate does not verify a carbon
+                offset.
               </p>
-              <p>
-                {selected.amount} credits · {selected.date}
-              </p>
-              {!base && (
-                <p>Sample only. This record does not verify a carbon offset.</p>
-              )}
             </>
           )}
           {(issue || modal === "Transfer credits") && (
@@ -976,8 +1270,8 @@ function App() {
                 );
               }}
             >
-              <p>
-                {fmt(credits)} credits available.{" "}
+              <p className="funds">
+                {amountText(credits)} credits available.{" "}
                 {base
                   ? "Internal points only. No verified offsets."
                   : "Simulation only. No real credits or offsets."}
@@ -986,6 +1280,9 @@ function App() {
                 {issue ? "Project name" : "Recipient user ID"}
                 <input
                   name="target"
+                  placeholder={
+                    issue ? "Activity name" : "Enter the recipient’s ID"
+                  }
                   readOnly={hosted && issue}
                   defaultValue={
                     hosted && issue ? "GreenLedger activity rewards" : ""
@@ -1005,7 +1302,10 @@ function App() {
                   required
                 />
               </label>
-              <button disabled={busy || credits <= 0} className="primary">
+              {credits < 0.1 && (
+                <p>Earn credits by logging cycling, walking or recycling.</p>
+              )}
+              <button disabled={busy || credits < 0.1} className="primary">
                 {modal}
               </button>
             </form>
@@ -1034,6 +1334,21 @@ function App() {
                 notify("Settings saved");
               }}
             >
+              <div className="identity flex">
+                <span className="badge">
+                  <SlidersHorizontal />
+                </span>
+                <div>
+                  {name}
+                  <small>
+                    {base
+                      ? "Online account"
+                      : personal
+                        ? "Personal workspace · This browser"
+                        : "Demo workspace · This browser"}
+                  </small>
+                </div>
+              </div>
               {!base && (
                 <label>
                   Display name
@@ -1132,18 +1447,30 @@ function App() {
           )}
           {modal === "Help" && (
             <>
-              <h3>How your footprint works</h3>
-              <p>
-                We total emissions in kilograms of carbon dioxide equivalent (kg
-                CO₂e) for the selected days, including today. The dashed line
-                shows the preceding period.
-              </p>
-              <p>
-                Log travel, energy or purchases to add emissions. Cycling,
-                walking and recycling count as climate actions. Credits do not
-                reduce your footprint.
-              </p>
-              {!base && (
+              <details open>
+                <summary>How is my footprint calculated?</summary>
+                <p>
+                  We total emissions in kilograms of carbon dioxide equivalent
+                  (kg CO₂e) for the selected days, including today. The dashed
+                  line shows the preceding period.
+                </p>
+              </details>
+              <details>
+                <summary>How do credits work?</summary>
+                <p>
+                  Log travel, energy or purchases to add emissions. Cycling,
+                  walking and recycling count as climate actions. Credits do not
+                  reduce your footprint.
+                </p>
+              </details>
+              <details>
+                <summary>Where can I change my budget?</summary>
+                <p>
+                  Open Settings and set a 30-day budget. The overview adjusts it
+                  for your selected period.
+                </p>
+              </details>
+              {!base && !personal && (
                 <p>
                   The demo workspace uses sample records and illustrative
                   estimates. Your changes stay in this browser. Wallet transfers

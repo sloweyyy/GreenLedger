@@ -71,7 +71,14 @@ export function Hero({ total, prev, days, goal, open }) {
         <strong>
           {fmt(total)} / {fmt(goal)} kg
         </strong>
-        <progress value={Math.min(goal, total)} max={goal} />
+        <progress
+          aria-label="Carbon budget used"
+          value={Math.min(goal, total)}
+          max={goal}
+        />
+        {total > goal && (
+          <span className="over">{fmt(total - goal)} kg over budget</span>
+        )}
       </button>
     </section>
   );
@@ -158,8 +165,37 @@ export function Trend({ rows, days }) {
               ),
             )
           }
-          role="img"
+          role="slider"
+          tabIndex={0}
           aria-label="Emissions in kilograms of CO₂ equivalent"
+          aria-valuemin={1}
+          aria-valuemax={n}
+          aria-valuenow={(h ?? n - 1) + 1}
+          aria-valuetext={
+            label(h ?? n - 1) +
+            ", " +
+            fmt(a[h ?? n - 1]) +
+            " kg, previous " +
+            fmt(b[h ?? n - 1]) +
+            " kg"
+          }
+          onFocus={() => point(n - 1)}
+          onBlur={() => point(null)}
+          onKeyDown={(e) => {
+            const i = h ?? n - 1;
+            const next = {
+              ArrowLeft: i - 1,
+              ArrowDown: i - 1,
+              ArrowRight: i + 1,
+              ArrowUp: i + 1,
+              Home: 0,
+              End: n - 1,
+            }[e.key];
+            if (next != null) {
+              e.preventDefault();
+              point(Math.max(0, Math.min(n - 1, next)));
+            }
+          }}
         >
           <defs>
             <linearGradient id="shade" x2="0" y2="1">

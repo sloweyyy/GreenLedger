@@ -24,6 +24,7 @@ for f in (
     "package-lock.json",
     "public/leaf.svg",
     "public/sprout.webp",
+    "public/tokens.webp",
     ".vercel/project.json",
 ):
     copy("web/" + f, f)

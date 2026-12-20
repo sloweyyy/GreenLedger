@@ -604,11 +604,6 @@ select {
 .estimate h2 {
   margin: 6px 0;
 }
-.narrow {
-  justify-self: center;
-  width: 100%;
-  max-width: 550px;
-}
 
 [role="alert"] {
   color: #a53c2c;
@@ -1125,5 +1120,578 @@ select {
   }
   .row {
     break-inside: avoid;
+  }
+}
+
+/* Activity input and live estimates */
+.entry,
+.result,
+.math,
+.empty,
+.receipt {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.result .primary,
+.quicklog .primary,
+dialog form button:not(.plain) {
+  min-height: 46px;
+}
+.quicklog .preset button {
+  min-height: 32px;
+}
+.entry .flex label {
+  flex: 1;
+  min-width: 0;
+}
+.entry input,
+.entry select,
+dialog input {
+  background: #f6f7f6;
+  border-color: #eef0ef;
+  min-height: 47px;
+}
+.calculator {
+  margin: 0;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  gap: 20px;
+}
+.picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.picker button {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  gap: 9px;
+  background: #f5f6f5;
+  border-color: transparent;
+  padding: 16px 4px;
+  border-radius: 20px;
+}
+.picker button[aria-pressed="true"],
+.preset button[aria-pressed="true"],
+.segments button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 2px 5px #26342e15;
+}
+.picker button:hover,
+.preset button:hover {
+  box-shadow: inset 0 0 0 1px #829c90;
+}
+.preset {
+  margin-top: -10px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.preset button {
+  font-size: 12px;
+  padding: 7px 12px;
+}
+.result .estimate {
+  background:
+    radial-gradient(ellipse at top right, #c6d9cc 0%, transparent 65%),
+    linear-gradient(135deg, #f2f5f3, #dfe8e2);
+  color: var(--ink);
+  border-radius: 22px;
+}
+.estimate .badge {
+  background-color: #ffffff3d;
+}
+.estimate h2 {
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
+}
+.estimate h2 span,
+.report h2 span {
+  font: 450 17px "Inter Variable";
+  letter-spacing: -0.02em;
+  color: #454f49;
+}
+.calculator .estimate {
+  padding: 26px;
+}
+.calculator .estimate h2,
+.report > div:first-child h2 {
+  font-size: clamp(42px, 4.3vw, 66px);
+  letter-spacing: -0.065em;
+  font-weight: 500;
+  margin: 20px 0 8px;
+}
+.estimate small {
+  color: #48584e;
+}
+.math {
+  padding: 8px;
+  gap: 15px;
+  color: var(--gray);
+}
+.math strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+.math progress {
+  margin-top: -5px;
+}
+.find {
+  margin-left: auto;
+  position: relative;
+  width: min(32%, 320px);
+}
+.find svg {
+  position: absolute;
+  left: 13px;
+  color: var(--gray);
+}
+.find input {
+  padding-left: 40px;
+  background: #f6f7f6;
+  border-color: transparent;
+  border-radius: 99px;
+}
+.segments {
+  background: #f3f5f4;
+  padding: 4px;
+  gap: 2px;
+  border-radius: 99px;
+  max-width: 100%;
+}
+.segments button {
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  flex: 1;
+  color: #454b47;
+}
+.segments button:hover {
+  background: #fff;
+}
+.filters {
+  gap: 14px;
+}
+.filters .select {
+  background: #f4f6f5;
+  box-shadow: none;
+}
+.count {
+  margin: 25px 0 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--gray);
+  font-size: 13px;
+}
+.count strong {
+  font-weight: 550;
+  color: var(--ink);
+}
+.empty {
+  text-align: center;
+  justify-items: center;
+  padding: 36px 0;
+  gap: 9px;
+}
+.empty h3 {
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.03em;
+}
+.empty p {
+  margin: 0;
+}
+.empty button {
+  margin-top: 10px;
+}
+.line.transaction {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 13px;
+  align-items: center;
+}
+.transaction strong {
+  font-weight: 550;
+}
+.positive {
+  color: var(--green);
+}
+.wallet::before {
+  background-image: url(/tokens.webp);
+}
+.wallet {
+  min-height: 240px;
+}
+.wallet p {
+  color: #424945;
+}
+.funds,
+.identity {
+  padding: 16px;
+  border-radius: 18px;
+  background: #eef2f0;
+  color: #343d38;
+}
+.identity {
+  overflow-wrap: anywhere;
+}
+.identity .badge {
+  background: white;
+  flex: none;
+}
+.receipt {
+  justify-items: center;
+  gap: 5px;
+}
+.receipt .badge {
+  background: #ffffff9c;
+}
+.receipt h2 {
+  margin-top: 20px;
+}
+dialog details {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 18px;
+}
+dialog summary {
+  font-weight: 550;
+  cursor: pointer;
+}
+dialog details p {
+  margin-top: 13px;
+}
+dialog input[readonly] {
+  color: #535e57;
+}
+dialog button:not(.plain, .preset button) {
+  width: 100%;
+}
+dialog article > div > h2 {
+  font-size: 22px;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 20px;
+}
+.collection button {
+  display: block;
+  max-width: 580px;
+  width: 100%;
+  margin: auto;
+  padding: 8px;
+  border: 1px solid white;
+  background: #fff;
+  border-radius: 30px;
+  box-shadow: 0 8px 25px #22362a06;
+}
+.collection button:hover {
+  box-shadow: 0 8px 25px #22362a19;
+  transform: translateY(-2px);
+}
+.paper {
+  background: linear-gradient(125deg, #f2f5f2, #d9e4dc 50%, #edf0ee);
+  padding: 24px;
+  border-radius: 23px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.paper .between {
+  font-weight: 650;
+  font-size: 14px;
+  letter-spacing: -0.04em;
+}
+.paper small,
+.paper p {
+  color: #48594e;
+  margin-top: 8px;
+}
+.paper h3 {
+  font: 600 25px "Manrope Variable";
+  letter-spacing: -0.045em;
+  margin-top: 8px;
+}
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 30px;
+  background: #ffffff90;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: #245a40;
+}
+.emblem {
+  width: 130px;
+  height: 130px;
+  color: #437357;
+  margin: 18px 0 5px;
+}
+.certificate-intro {
+  gap: 20px;
+}
+.certificate-intro button {
+  flex: none;
+}
+.report {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 38px;
+  align-items: center;
+}
+.report > div:first-child {
+  padding: 28px;
+  background: linear-gradient(120deg, #f5f6f6, #e3e9e5);
+  border-radius: 24px;
+}
+.report .exports {
+  flex-wrap: wrap;
+}
+.exports button {
+  border-color: transparent;
+  font-size: 13px;
+  padding: 12px 15px;
+}
+.exports .lucide {
+  width: 16px;
+  height: 16px;
+}
+.shares {
+  padding-right: 15px;
+}
+.shares > div {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 80px 1fr 78px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.shares strong {
+  text-align: right;
+  font-weight: 550;
+}
+.shares > div > div {
+  background: #f4f5f4;
+  height: 7px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.shares i {
+  display: block;
+  border-radius: 10px;
+  height: 100%;
+}
+.shares p {
+  font-size: 13px;
+  margin-top: 18px;
+}
+.archives button {
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+  .find {
+    flex: 1;
+    min-width: 180px;
+  }
+  .report {
+    gap: 22px;
+  }
+  .report > div:first-child {
+    padding: 18px;
+  }
+  .shares {
+    padding: 0;
+  }
+}
+@media (max-width: 760px) {
+  .calculator,
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .picker,
+  .calculator .entry h2 {
+    display: none;
+  }
+  .calculator .estimate {
+    padding: 18px;
+  }
+  .calculator .estimate h2,
+  .report > div:first-child h2 {
+    margin: 12px 0 5px;
+  }
+  .filters .segments {
+    width: 100%;
+  }
+  .filters .find {
+    width: 100%;
+  }
+  .certificate-intro {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .wallet {
+    min-height: 0;
+  }
+  .transaction {
+    font-size: 13px;
+  }
+  .transaction strong {
+    font-size: 12px;
+  }
+  .report .exports {
+    gap: 5px;
+  }
+  .exports button {
+    font-size: 12px;
+    padding: 10px;
+    gap: 5px;
+  }
+  .segments button {
+    padding-inline: 9px;
+  }
+}
+@media (min-width: 761px) {
+  .calculator .entry > label:first-of-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .calculator .entry > label:first-of-type:focus-within {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+  }
+}
+@media (max-width: 450px) {
+  .entry,
+  .result {
+    gap: 14px;
+  }
+  .filters {
+    gap: 10px;
+  }
+  .preset {
+    margin-top: -4px;
+  }
+  .preset button {
+    font-size: 11px;
+    padding: 8px 9px;
+  }
+  .report > div:first-child {
+    padding: 15px;
+  }
+  .archives .between {
+    flex-wrap: wrap;
+  }
+  .shares > div {
+    grid-template-columns: 70px 1fr 70px;
+    font-size: 12px;
+  }
+  dialog article {
+    padding: 20px;
+  }
+  .paper {
+    padding: 18px;
+  }
+}
+@media print {
+  .archives {
+    display: none;
+  }
+  .report {
+    break-inside: avoid;
+  }
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.names label,
+.entry label {
+  min-width: 0;
+}
+.goal .over {
+  color: #80421b;
+}
+.tip {
+  z-index: 1;
+}
+@media (max-width: 600px) {
+  .calculator .entry:has(.when) {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .calculator .entry:has(.when) > * {
+    grid-column: 1/-1;
+  }
+  .calculator .entry:has(.when) .quantity {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .calculator .entry:has(.when) .when {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .calculator .entry input {
+    padding: 10px 8px;
+  }
+  .calculator .entry input[type="date"] {
+    appearance: none;
+    width: 100%;
+    font-size: 14px;
+  }
+  .calculator .estimate {
+    padding: 14px;
+  }
+  .calculator .estimate .badge {
+    width: 30px;
+    height: 30px;
+  }
+  .calculator .estimate h2 {
+    margin: 4px 0 0;
+    font-size: 38px;
+  }
+  .calculator .math {
+    gap: 10px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  .calculator .math small {
+    margin-top: 0;
+  }
+  .calculator .result {
+    gap: 12px;
+  }
+  .wallet::before {
+    right: -12px;
+  }
+  .paper .emblem {
+    width: 105px;
+    height: 105px;
+    margin: 10px 0 0;
+  }
+  .paper h3 {
+    font-size: 22px;
+  }
+  .paper {
+    padding: 17px;
   }
 }

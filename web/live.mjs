@@ -51,6 +51,7 @@ try {
   await click("Calculator");
   await p.getByLabel("Activity type").selectOption("1");
   await label("Amount (kWh)").fill("56.51");
+  assert.match(await p.locator(".estimate").innerText(), /25.4295/);
   await click("Save to activities");
   await p.waitForSelector(".row");
   assert.match(await p.locator(".row").first().innerText(), /25.4 kg/);
