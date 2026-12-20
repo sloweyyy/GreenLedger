@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 218" width="1200" height="218" role="img" aria-labelledby="title">
+  <title id="title">GreenLedger — Personal carbon tracker</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".3">
+      <stop stop-color="#0a362c"/><stop offset=".44" stop-color="#0f4938"/>
+      <stop offset=".82" stop-color="#488563"/><stop offset="1" stop-color="#88b584"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffe7a4"/><stop offset="1" stop-color="#fdc967"/>
+    </linearGradient>
+    <clipPath id="panel"><rect width="1200" height="218" rx="24"/></clipPath>
+    <path id="ridge" d="M465 235C664 218 688 81 857 82S1066 12 1154 -60"/>
+    <path id="pine" d="M0 0L-11 0 -5 -11 -9 -11 -4 -22 -7 -22 0 -42 7 -22 4 -22 9 -11 5 -11 11 0Z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 1) scale(.68)"/>
+      <use href="#pine" transform="translate(10 0) scale(1.13)"/>
+      <use href="#pine" transform="translate(20 -4) scale(.84)"/>
+      <use href="#pine" transform="translate(30 -8) scale(.56)"/>
+      <use href="#pine" transform="translate(39 -9) scale(.9)"/>
+    </g>
+  </defs>
+  <g clip-path="url(#panel)">
+    <rect width="1200" height="218" fill="url(#sky)"/>
+    <g fill="none" stroke="#ceefaf" opacity=".2">
+      <use href="#ridge" y="-72"/><use href="#ridge" y="-54"/><use href="#ridge" y="-36"/>
+      <use href="#ridge" y="-18"/><use href="#ridge"/><use href="#ridge" y="18"/>
+      <use href="#ridge" y="36"/><use href="#ridge" y="54"/><use href="#ridge" y="72"/>
+    </g>
+    <circle cx="984" cy="104" r="66" fill="url(#sun)"/>
+    <path fill="#97bd89" d="M609 218L750 160 840 134 887 145 948 111 988 120 1094 71 1200 125V218Z"/>
+    <path fill="#61a176" d="M664 218L732 173 834 119 868 126 901 112 985 159 1030 163 1200 93V218Z"/>
+    <path fill="#317c5e" d="M700 218L770 197 856 168 953 152 1029 125 1082 130 1200 63V218Z"/>
+    <path fill="#165541" d="M501 218Q677 204 800 151Q843 136 892 158L1114 218Z"/>
+    <g fill="#0a3c32">
+      <path d="M744 218Q849 184 960 170T1200 96V218Z"/>
+      <use href="#grove" transform="translate(892 187) scale(.48)"/>
+      <use href="#grove" transform="translate(910 185) scale(.62)"/>
+      <use href="#grove" transform="translate(940 179) scale(.83)"/>
+      <use href="#grove" transform="translate(980 174) scale(.67)"/>
+      <use href="#grove" transform="translate(1010 164) scale(.96)"/>
+      <use href="#grove" transform="translate(1050 157) scale(1.24)"/>
+      <use href="#grove" transform="translate(1100 142) scale(1.45)"/>
+      <use href="#grove" transform="translate(1160 123) scale(1.9)"/>
+    </g>
+    <path d="M816 69q10 -2 16 6q4 -9 14 -11M849 50q7 -1 11 5q4 -7 10 -7M872 73q6 -1 10 4q3 -6 9 -6" fill="none" stroke="#123e32" stroke-linecap="round" stroke-width="3"/>
+    <g transform="translate(62 52) scale(2.02)">
+      <path fill="#d0faa0" d="M5 28Q-3 8 36 2Q38 42 9 35L29 12Z"/>
+      <path fill="#77c28a" d="M4 32L25 16 7 38Z"/>
+    </g>
+    <g font-family="Inter,Arial,Helvetica,sans-serif">
+      <text x="151" y="119" font-size="76" font-weight="700" letter-spacing="-3.8" fill="#f7fff5">GreenLedger</text>
+      <text x="155" y="162" font-size="26" fill="#d4ead8">Personal carbon tracker</text>
+    </g>
+  </g>
+</svg>

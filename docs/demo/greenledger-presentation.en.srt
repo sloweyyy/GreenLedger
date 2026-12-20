@@ -1,0 +1,23 @@
+1
+00:00:00,120 --> 00:00:04,720
+The dashboard shows 279.9 kg of a 400 kg carbon budget.
+
+2
+00:00:04,920 --> 00:00:09,520
+Preview a 24 km drive. It would add 4.608 kg of CO₂e.
+
+3
+00:00:09,719 --> 00:00:14,320
+Switch to cycling and save a 12 km ride to earn 1.2 credits.
+
+4
+00:00:14,519 --> 00:00:19,119
+The wallet balance rises to 29.6 credits. Emissions stay the same.
+
+5
+00:00:19,320 --> 00:00:23,919
+The report shows 120.1 kg left. Export the activity log as a CSV.
+
+6
+00:00:24,120 --> 00:00:28,720
+Try GreenLedger at greenledger.slowey.dev/?offline.

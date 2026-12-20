@@ -156,7 +156,9 @@ func (s *TrackerService) LogActivity(ctx context.Context, req *LogActivityReques
 		if err := s.eventPublisher.PublishCreditEarned(ctx, event); err != nil {
 			s.logger.LogError(ctx, "failed to publish credit earned event", err,
 				logger.String("activity_id", activity.ID.String()))
-			// Don't fail the request, just log the error
+			if _, ok := s.eventPublisher.(interface{ Transactional() }); ok {
+				return nil, fmt.Errorf("wallet credit: %w", err)
+			}
 		}
 	}
 

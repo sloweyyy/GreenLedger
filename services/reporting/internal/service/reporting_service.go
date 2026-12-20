@@ -130,10 +130,11 @@ func (s *ReportingService) GenerateReport(ctx context.Context, req *GenerateRepo
 		return nil, fmt.Errorf("failed to create report: %w", err)
 	}
 
-	// Generate report asynchronously. Detach the request's cancellation so the
-	// background job survives the HTTP response, while preserving context values
-	// (e.g. trace IDs) for logging continuity.
-	go s.generateReportAsync(context.WithoutCancel(ctx), report)
+	// Finish before the request ends so the report and its file commit together.
+	s.generateReportAsync(ctx, report)
+	if report.Status != models.ReportStatusCompleted {
+		return nil, fmt.Errorf("report generation failed")
+	}
 
 	return s.reportToResponse(report), nil
 }

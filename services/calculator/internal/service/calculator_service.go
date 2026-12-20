@@ -266,6 +266,9 @@ func (s *CalculatorService) calculateFlight(ctx context.Context, data map[string
 
 	// Calculate distance (simplified - in real implementation, use airport coordinates)
 	distance := s.calculateFlightDistance(departureAirport, arrivalAirport)
+	if km, ok := data["distance_km"].(float64); ok && km > 0 {
+		distance = km
+	}
 
 	// Get emission factor based on flight class
 	factor, err := s.emissionFactorRepo.GetByActivityTypeAndSubType(ctx, models.ActivityTypeFlight, flightClass)
