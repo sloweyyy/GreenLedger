@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/sloweyyy/GreenLedger/cloud/api"
 )
@@ -15,5 +16,13 @@ func main() {
 		}
 		return
 	}
-	log.Fatal(http.ListenAndServe("127.0.0.1:5194", http.HandlerFunc(api.Handler)))
+	server := &http.Server{
+		Addr:              "127.0.0.1:5194",
+		Handler:           http.HandlerFunc(api.Handler),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	log.Fatal(server.ListenAndServe())
 }
