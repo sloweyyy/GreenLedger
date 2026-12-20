@@ -1,334 +1,102 @@
-# 🌱 GreenLedger
+<h1 align="center">
+  <img src="docs/greenledger-banner.svg" width="100%" alt="GreenLedger — Personal carbon tracker">
+</h1>
 
-Track your carbon footprint, log low-carbon activities, and export reports. GreenLedger uses a React dashboard and six Go services.
+<p align="center">
+  See how travel, energy use, and purchases affect your carbon budget.
+</p>
 
-[![Go Version](https://img.shields.io/badge/Go-1.21+-00ADD8?style=for-the-badge&logo=go)](https://golang.org/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker)](https://www.docker.com/)
-[![Microservices](https://img.shields.io/badge/Architecture-Microservices-FF6B6B?style=for-the-badge)](https://microservices.io/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+<p align="center">
+  <a href="https://greenledger.slowey.dev/?offline"><strong>Try the demo</strong></a> ·
+  <a href="https://greenledger.slowey.dev">Open app</a> ·
+  <a href="docs/demo/greenledger-presentation.mp4">Watch the tour</a>
+</p>
 
-## Demo
+<p align="center">
+  <a href="docs/demo/greenledger-presentation.mp4"><img src="docs/demo/greenledger-preview.gif" width="800" alt="GreenLedger dashboard showing emissions by category, followed by a driving estimate and a cycling activity"></a>
+</p>
 
-[**Watch the 43-second product demo**](docs/demo/greenledger-presentation.mp4) · [English subtitles](docs/demo/greenledger-presentation.en.srt) · [Original screen recording](docs/demo/greenledger-demo.mp4)
+<p align="center">
+  43 seconds · <a href="docs/demo/greenledger-presentation.en.srt">English subtitles</a> ·
+  <a href="docs/demo/greenledger-demo.mp4">Raw recording</a>
+</p>
 
-[![GreenLedger dashboard, emissions estimate for a 24 km drive, and activity log for a 12 km bike ride](docs/demo/greenledger-preview.gif)](docs/demo/greenledger-presentation.mp4)
+## Explore your footprint
 
-The demo follows two trips from the activity log to a PDF report. The drive adds about 5 kg of estimated emissions. The bike ride earns six credits. These are internal rewards and do not offset emissions.
+Try the [sample dashboard](https://greenledger.slowey.dev/?offline) without signing up. Select **Transport** under **By category**. GreenLedger opens the activity log with that filter applied, so you can see which trips contributed to the total.
 
-[Try the sample dashboard](https://greenledger.slowey.dev/?offline) · [Sign in to GreenLedger](https://greenledger.slowey.dev)
+| What you want to do | Where to start |
+| --- | --- |
+| Find what changed | **Overview** compares the last 7, 30, or 90 days with the preceding period of the same length. |
+| Set a target | **Settings** lets you set a 30-day budget. The dashboard scales it to the period you select. |
+| Estimate an activity | **Calculator** shows the estimated impact of driving, flights, electricity, heating, groceries, and shopping before you save. |
+| Track low-carbon habits | **Activities** records cycling, walking, and recycling. **Wallet** shows the credits you earn, spend, or transfer. |
+| Share your results | **Reports** exports activity data as CSV or JSON. Print a summary or sign in to generate a PDF you can download again. |
 
-## 🚀 Features
+### How the numbers work
 
-### 🧮 **Carbon Footprint Calculator**
+The [recorded tour](docs/demo/greenledger-presentation.mp4) uses a test account with sample activities. A **24 km drive** at the app’s gasoline-car factor of 0.21 kg CO₂e per km adds **5.04 kg CO₂e**. A **12 km bike ride** earns **6 credits** and leaves the emissions total unchanged.
 
-- Calculate CO2 emissions for vehicles, electricity, flights, and more
-- Support for multiple emission factors and methodologies
-- Real-time calculations with caching for performance
+GreenLedger tracks these separately. Emissions are estimates in kilograms of carbon dioxide equivalent (CO₂e). Credits are internal rewards with no cash value. Spending them on an activity certificate does not offset emissions.
 
-### 📊 **Activity Tracker**
+[View emission factors](services/calculator/host/seed.go) · [View activity rewards](services/tracker/host/seed.go)
 
-- Track eco-friendly activities (biking, walking, recycling, etc.)
-- Earn carbon credits for verified activities
-- IoT device integration for automatic tracking
-- Challenge and leaderboard systems
+## Choose a workspace
 
-### 💰 **Carbon Credit Wallet**
+- **[Demo](https://greenledger.slowey.dev/?offline)** starts with sample records. Open **Settings → Switch to personal workspace** for an empty ledger. Both workspaces save data in this browser only.
+- **[Online account](https://greenledger.slowey.dev)** saves your activities, wallet, certificates, and reports across devices. Your budget stays on each device. Refreshing the page requires signing in again.
 
-- Manage carbon credit balances
-- Transfer credits between users
-- Transaction history and analytics
-- Atomic transaction processing
+Local records stay separate from your online account. Export them before clearing browser storage.
 
-### 🔐 **User Authentication & Authorization**
+## Run locally
 
-- JWT-based authentication
-- Role-based access control (RBAC)
-- Session management
-- Password reset and email verification
+Use Node.js 24 or later. Start the dashboard from the repository root.
 
-### 📈 **Advanced Reporting**
-
-- Generate PDF, CSV, and JSON reports
-- Carbon footprint analysis
-- Credit earning and spending reports
-- Scheduled report generation
-
-### 🏆 **Certificate Management**
-
-- Issue blockchain-verified carbon offset certificates
-- Certificate verification and validation
-- NFT-based certificates
-- Certificate marketplace (planned)
-
-## 🏗️ Architecture
-
-GreenLedger follows a **microservices architecture** with event-driven communication:
-
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Calculator    │    │    Tracker      │    │     Wallet      │
-│   Service       │    │    Service      │    │    Service      │
-│   :8081         │    │    :8082        │    │    :8083        │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                       │                       │
-         └───────────────────────┼───────────────────────┘
-                                 │
-         ┌─────────────────┐    ┌─┴───────────────┐    ┌─────────────────┐
-         │   User Auth     │    │     Kafka       │    │   Reporting     │
-         │   Service       │    │   Event Bus     │    │   Service       │
-         │   :8084         │    │   :9092         │    │   :8085         │
-         └─────────────────┘    └─────────────────┘    └─────────────────┘
+```sh
+cd web
+npm ci
+npm run dev
 ```
 
-### 🛠️ **Services Overview**
+Open [localhost:5193](http://localhost:5193). This mode runs without a database or API credentials.
 
-| Service | Port | Purpose | Database |
-|---------|------|---------|----------|
-| **Calculator** | 8081 | Carbon footprint calculations | calculator_db |
-| **Tracker** | 8082 | Eco-activity tracking | tracker_db |
-| **Wallet** | 8083 | Carbon credit management | wallet_db |
-| **User Auth** | 8084 | Authentication & authorization | userauth_db |
-| **Reporting** | 8085 | Report generation | reporting_db |
-| **Certificate** | 8086 | Certificate management | certifier_db |
+<details>
+<summary><strong>Run the Go API with PostgreSQL</strong></summary>
 
-## 🔧 Technology Stack
+Use the Go toolchain specified in [go.work](go.work) and an empty PostgreSQL database. Set `GL_DSN` to the database connection URI and `GL_SECRET` to a random signing secret of at least 32 bytes. Keep both out of the browser build.
 
-### **Backend**
+From the repository root, migrate the database and start the API.
 
-- **Language**: Go 1.21+
-- **Framework**: Gin (HTTP), gRPC (inter-service)
-- **Authentication**: JWT with RBAC
-- **Validation**: Go Playground Validator
-
-### **Data Layer**
-
-- **Database**: PostgreSQL 15 (one per service)
-- **ORM**: GORM with migrations
-- **Cache**: Redis 7
-- **Message Queue**: Apache Kafka
-
-### **Infrastructure**
-
-- **Containerization**: Docker & Docker Compose
-- **API Gateway**: Traefik v3
-- **Monitoring**: Prometheus + Grafana
-- **Load Balancing**: Built-in with Traefik
-
-### **Development**
-
-- **Testing**: Testify, Load testing framework
-- **Documentation**: Swagger/OpenAPI
-- **Logging**: Structured logging with slog
-- **Metrics**: Prometheus metrics
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- **Docker** 20.10+ and **Docker Compose** v2
-- **Go** 1.21+ (for development)
-- **Make** (optional, for convenience commands)
-
-### 🐳 Running with Docker Compose
-
-1. **Clone the repository**:
-
-```bash
-git clone https://github.com/sloweyyy/GreenLedger.git
-cd GreenLedger
+```sh
+go run ./cloud/cmd/server migrate
+go run ./cloud/cmd/server
 ```
 
-2. **Start all services**:
+In a second terminal, start the dashboard with the API proxy enabled.
 
-```bash
-docker-compose up -d
+```sh
+cd web
+npm ci
+VITE_GATEWAY=hosted npm run dev
 ```
 
-3. **Check service health**:
+The dashboard runs on port 5193 and forwards `/api/v1` requests to port 5194. See the [setup and testing guide](web/README.md) for database configuration, browser tests, and deployment.
 
-```bash
-docker-compose ps
-```
+</details>
 
-4. **View logs**:
+## How the hosted app works
 
-```bash
-docker-compose logs -f calculator-service
-```
+A React dashboard built with Vite calls [one Go HTTP function](cloud/api/index.go) on Vercel. It runs six service packages against a private PostgreSQL schema.
 
-### 🌐 Access Points
+| Service | Responsibility |
+| --- | --- |
+| [Authentication](services/user-auth) | Registers users, signs them in, and issues access tokens. |
+| [Calculator](services/calculator) | Applies emission factors and saves calculation history. |
+| [Tracker](services/tracker) | Records activities and calculates rewards. |
+| [Wallet](services/wallet) | Maintains balances, transfers, and transaction history. |
+| [Certificates](services/certifier) | Issues activity certificates and debits the wallet in one transaction. |
+| [Reporting](services/reporting) | Generates and stores PDF reports for the account owner. |
 
-| Service | URL | Description |
-|---------|-----|-------------|
-| **API Gateway** | <http://localhost:8080> | Main API entry point |
-| **Traefik Dashboard** | <http://localhost:8090> | Load balancer dashboard |
-| **Prometheus** | <http://localhost:9090> | Metrics and monitoring |
-| **Grafana** | <http://localhost:3000> | Dashboards (admin/admin) |
+The hosted app credits the wallet in the same database transaction that saves an eligible activity. The [Docker Compose stack](docker-compose.yml) runs the services separately for development.
 
-### 📚 API Documentation
-
-Each service provides Swagger documentation:
-
-- **Calculator**: <http://localhost:8081/swagger/index.html>
-- **Tracker**: <http://localhost:8082/swagger/index.html>
-- **Wallet**: <http://localhost:8083/swagger/index.html>
-- **User Auth**: <http://localhost:8084/swagger/index.html>
-- **Reporting**: <http://localhost:8085/swagger/index.html>
-
-## 💻 Development
-
-### Local Development Setup
-
-1. **Install dependencies**:
-
-```bash
-go mod download
-cd services/calculator && go mod download
-cd ../tracker && go mod download
-cd ../wallet && go mod download
-cd ../user-auth && go mod download
-cd ../reporting && go mod download
-```
-
-2. **Set up environment variables**:
-
-```bash
-cp .env.example .env
-# Edit .env with your configuration
-```
-
-3. **Start infrastructure services**:
-
-```bash
-docker-compose up -d postgres-calculator postgres-tracker postgres-wallet postgres-userauth redis kafka
-```
-
-4. **Run database migrations**:
-
-```bash
-make migrate-up
-```
-
-5. **Start individual services**:
-
-```bash
-# Terminal 1 - Calculator Service
-cd services/calculator && go run cmd/main.go
-
-# Terminal 2 - Tracker Service
-cd services/tracker && go run cmd/main.go
-
-# Terminal 3 - Wallet Service
-cd services/wallet && go run cmd/main.go
-
-# Terminal 4 - User Auth Service
-cd services/user-auth && go run cmd/main.go
-```
-
-### 🧪 Testing
-
-**Run all tests**:
-
-```bash
-make test
-```
-
-**Run tests with coverage**:
-
-```bash
-make test-coverage
-```
-
-**Run load tests**:
-
-```bash
-make load-test
-```
-
-**Run specific service tests**:
-
-```bash
-cd services/calculator && go test ./...
-```
-
-### 📊 Monitoring & Metrics
-
-The system includes comprehensive monitoring:
-
-- **Prometheus Metrics**: HTTP requests, database queries, business metrics
-- **Grafana Dashboards**: Service health, performance, business KPIs
-- **Health Checks**: All services expose `/health` endpoints
-- **Structured Logging**: JSON logs with correlation IDs
-
-### 🔄 Event-Driven Architecture
-
-Services communicate via Kafka events:
-
-```
-Activity Logged → Credits Earned → Wallet Updated → Report Generated
-```
-
-**Key Events**:
-
-- `credit_earned`: When user completes eco-activities
-- `balance_updated`: When wallet balance changes
-- `transfer_completed`: When credits are transferred
-- `certificate_issued`: When certificates are generated
-
-## 🛡️ Security Features
-
-- **JWT Authentication** with configurable expiration
-- **Role-Based Access Control** (Admin, User, Moderator)
-- **Input Validation** on all endpoints
-- **SQL Injection Protection** via GORM
-- **CORS Configuration** for web clients
-- **Rate Limiting** (configurable)
-- **Secure Headers** middleware
-
-## 📈 Performance Features
-
-- **Database Connection Pooling**
-- **Redis Caching** for frequently accessed data
-- **Horizontal Scaling** ready
-- **Load Balancing** with Traefik
-- **Async Processing** with Kafka
-- **Database Indexing** for optimal queries
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-### Development Workflow
-
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Make** your changes
-4. **Add** tests for new functionality
-5. **Ensure** all tests pass (`make test`)
-6. **Commit** your changes (`git commit -m 'Add amazing feature'`)
-7. **Push** to the branch (`git push origin feature/amazing-feature`)
-8. **Open** a Pull Request
-
-### Code Standards
-
-- Follow **Go best practices**
-- Write **comprehensive tests** (>80% coverage)
-- Add **Swagger documentation** for new endpoints
-- Use **structured logging**
-- Follow **conventional commits**
-
-## 📄 License
-
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **Go Community** for excellent tooling and libraries
-- **GORM** for the fantastic ORM
-- **Gin** for the lightweight web framework
-- **Prometheus** and **Grafana** for monitoring solutions
-- **Docker** for containerization platform
-
----
-
-**Built with ❤️ for a sustainable future** 🌍
+[Deployment guide](web/README.md#deployment) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
