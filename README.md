@@ -1,44 +1,47 @@
-<h1 align="center">GreenLedger</h1>
-
 <p align="center">
-  See how travel, energy use, and purchases affect your carbon budget.
+  <a href="https://www.behance.net/gallery/260219937/GreenLedger-Personal-Carbon-Tracker-Web-Mobile"><img src="docs/demo/greenledger-showcase.jpg" width="860" alt="GreenLedger on desktop and mobile. The dashboard shows a 30-day carbon budget next to the mobile credit wallet. Open the design case study on Behance."></a>
 </p>
 
 <p align="center">
   <a href="https://greenledger.slowey.dev/?offline"><strong>Try the demo</strong></a> ·
-  <a href="https://greenledger.slowey.dev">Open app</a> ·
-  <a href="docs/demo/mobile.png">Mobile preview</a>
+  <a href="https://greenledger.slowey.dev">Sign in</a> ·
+  <a href="https://www.behance.net/gallery/260219937/GreenLedger-Personal-Carbon-Tracker-Web-Mobile">View on Behance</a> ·
+  <a href="docs/demo/greenledger-presentation.mp4">Watch the tour</a>
 </p>
 
-<p align="center">
-  <a href="https://greenledger.slowey.dev/?offline"><img src="docs/demo/dashboard.png" width="900" alt="GreenLedger demo showing a 30-day carbon budget, an emissions trend, category shares, and recent activities"></a>
-</p>
+# GreenLedger
 
-<p align="center">
-  <a href="docs/demo/greenledger-presentation.mp4">Watch the original 43-second tour</a> ·
-  <a href="docs/demo/greenledger-presentation.en.srt">English subtitles</a> ·
-  <a href="docs/demo/greenledger-demo.mp4">Raw recording</a>
-</p>
+GreenLedger tracks estimated emissions from travel, home energy and purchases. Set a carbon budget, preview an activity before you log it, and see how much of your budget remains.
+
+The [Behance case study by Slowey](https://www.behance.net/gallery/260219937/GreenLedger-Personal-Carbon-Tracker-Web-Mobile) follows a commute from the mobile calculator to the desktop report. See the full-size [desktop dashboard](docs/demo/dashboard.png) and [mobile dashboard](docs/demo/mobile.png).
+
+## Try a commute
+
+Open the [interactive demo](https://greenledger.slowey.dev/?offline) without an account. A fresh sample workspace starts with **279.9 kg CO₂e** used out of a **400 kg** budget for the last 30 days.
+
+1. Open **Calculator** and select **24 km** under **Car travel**. The estimate is **4.608 kg CO₂e**, about 1.2% of the budget. Leave this trip unsaved.
+2. Switch to **Cycling**, select **12 km**, then choose **Save to activities**. The ride earns **1.2 credits**.
+3. Open **Wallet** to see the balance rise from 28.4 to 29.6 credits. In **Reports**, the budget still has **120.1 kg CO₂e** left.
+
+[![Animated tour of the mobile calculator, cycling reward, wallet balance and desktop report](docs/demo/greenledger-preview.gif)](docs/demo/greenledger-presentation.mp4)
+
+[Watch the 29-second tour in 1080p](docs/demo/greenledger-presentation.mp4) · [English subtitles](docs/demo/greenledger-presentation.en.srt)
 
 ## Explore your footprint
 
-Try the [sample dashboard](https://greenledger.slowey.dev/?offline) without signing up. Select **Transport** under **By category**. GreenLedger opens the activity log with that filter applied, so you can see which trips contributed to the total.
-
-| What you want to do | Where to start |
+| Goal | Where to start |
 | --- | --- |
-| Find what changed | **Overview** compares the last 7, 30, or 90 days with the preceding period of the same length. |
-| Set a target | **Settings** lets you set a 30-day budget. The dashboard scales it to the period you select. |
-| Estimate an activity | **Calculator** shows the estimated impact of driving, flights, electricity, heating, groceries, and shopping before you save. |
-| Track low-carbon habits | **Activities** records cycling, walking, and recycling. **Wallet** shows the credits you earn, spend, or transfer. |
-| Share your results | **Reports** exports activity data as CSV or JSON. Print a summary or sign in to generate a PDF you can download again. |
+| Find what changed | **Overview** compares 7, 30 or 90 days with the previous period. Select **Transport** under **By category** to see the trips behind the total. |
+| Set a target | **Settings** lets you set a 30-day budget. The dashboard scales it to the selected period. |
+| Check an estimate | **Calculator** previews driving, flights, electricity, heating, groceries and shopping before you save. |
+| Track rewards | **Activities** records cycling, walking and recycling. Use **Wallet** to transfer credits or **Certificates** to spend them. |
+| Share a report | **Reports** exports CSV or JSON and prints a summary. Signed-in users can generate and download saved PDFs. |
 
 ### How the numbers work
 
-The [recorded tour](docs/demo/greenledger-presentation.mp4) shows an earlier interface with sample activities from a test account. A **24 km drive** at the app’s gasoline-car factor of 0.21 kg CO₂e per km adds **5.04 kg CO₂e**. A **12 km bike ride** earns **6 credits** and leaves the emissions total unchanged.
+GreenLedger measures emissions in kilograms of carbon dioxide equivalent (CO₂e). Credits are internal rewards with no cash value. Spending credits on a certificate leaves the emissions total unchanged.
 
-GreenLedger tracks these separately. Emissions are estimates in kilograms of carbon dioxide equivalent (CO₂e). Credits are internal rewards with no cash value. Spending them on an activity certificate does not offset emissions.
-
-[View emission factors](services/calculator/host/seed.go) · [View activity rewards](services/tracker/host/seed.go)
+The [browser demo](web/ledger.js) uses illustrative factors. The hosted app uses the [calculator’s emission factors](services/calculator/host/seed.go) and [tracker’s reward rates](services/tracker/host/seed.go). With the hosted defaults, the same 24 km drive estimates **5.04 kg CO₂e** and the 12 km ride earns **6 credits**.
 
 ## Choose a workspace
 
@@ -99,3 +102,7 @@ A React dashboard built with Vite calls [one Go HTTP function](cloud/api/index.g
 The hosted app credits the wallet in the same database transaction that saves an eligible activity. The [Docker Compose stack](docker-compose.yml) runs the services separately for development.
 
 [Deployment guide](web/README.md#deployment) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+## Credits
+
+Design and development by [Slowey](https://slowey.dev/). The cover uses [Marek Szturc’s forest photograph](https://unsplash.com/photos/TVdimW3Vwyk). The tour uses [Kevin Charit’s aerial photograph of a road in Vietnam](https://unsplash.com/photos/tOSwnD1yd-w). Both photographs are available under the [Unsplash License](https://unsplash.com/license).
