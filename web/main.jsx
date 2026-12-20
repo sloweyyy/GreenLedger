@@ -25,7 +25,8 @@ import {
   Plane,
   Leaf,
   Coins,
-  ChevronsUpDown,
+  Eye,
+  EyeOff,
   Download,
   ArrowUpRight,
   ChevronRight,
@@ -53,7 +54,7 @@ const pages = [
   ["Activities", Activity, "Explore your emissions and climate actions."],
   ["Calculator", Calculator, "Estimate the footprint of an activity."],
   ["Wallet", Wallet, "Manage your carbon credits."],
-  ["Certificates", Award, "Review your carbon offset records."],
+  ["Certificates", Award, "Review your activity certificates."],
   ["Reports", ChartNoAxesCombined, "Summarize and export your activity data."],
 ];
 const icons = [
@@ -294,6 +295,7 @@ function App() {
     localStorage.setItem("gl-mode", personal ? "demo" : "personal");
     location.reload();
   }
+  const [showPassword, reveal] = useState(false);
   const [session, login] = useState(null),
     [register, signup] = useState(false);
   const [data, update] = useState(() =>
@@ -327,6 +329,14 @@ function App() {
     const id = setTimeout(() => notify(""), 3300);
     return () => clearTimeout(id);
   }, [notice]);
+  useEffect(() => {
+    if (!menu) return;
+    const closeMenu = (event) => {
+      if (event.key === "Escape") toggle(false);
+    };
+    window.addEventListener("keydown", closeMenu);
+    return () => window.removeEventListener("keydown", closeMenu);
+  }, [menu]);
   function open(m) {
     if (busy) return;
     toggle(false);
@@ -357,10 +367,22 @@ function App() {
   if (base && !session)
     return (
       <div className="authpage">
-        <div className="login card">
+        <div className="authbar between">
           {brand}
-          <h2>{register ? "Create account" : "Sign in"}</h2>
-          <p>Track your footprint and activity credits across devices.</p>
+          <a href="?offline" className="glass flex">
+            {localStorage.getItem("gl-mode") === "personal"
+              ? "Local workspace"
+              : "Explore demo"}{" "}
+            <ArrowUpRight size={17} />
+          </a>
+        </div>
+        <div className="login glass">
+          <h1>{register ? "Create account" : "Welcome back"}</h1>
+          <p>
+            {register
+              ? "Keep your carbon ledger in sync across devices."
+              : "Sign in to track your carbon footprint."}
+          </p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -372,6 +394,7 @@ function App() {
                   body,
                 );
                 if (!s.access_token) {
+                  reveal(false);
                   signup(false);
                   notify("Account created. Sign in to continue.");
                   return;
@@ -383,6 +406,7 @@ function App() {
                     Number(localStorage.getItem("gl-budget-" + s.user.id)) ||
                     400,
                 });
+                reveal(false);
                 login(s);
               });
             }}
@@ -405,31 +429,59 @@ function App() {
             )}
             <label>
               Email
-              <input name="email" type="email" required autoComplete="email" />
-            </label>
-            <label>
-              Password
               <input
-                name="password"
-                type="password"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
                 required
-                minLength={8}
-                autoComplete={register ? "new-password" : "current-password"}
+                autoComplete="email"
               />
-              <small>At least 8 characters</small>
             </label>
+            <div className="password">
+              <label htmlFor="password">Password</label>
+              <div>
+                <input
+                  id="password"
+                  name="password"
+                  placeholder={
+                    register ? "At least 8 characters" : "Enter your password"
+                  }
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete={register ? "new-password" : "current-password"}
+                />
+                <button
+                  type="button"
+                  className="plain"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => reveal(!showPassword)}
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </div>
             {warning}
             {notice}
             <button className="primary" disabled={busy}>
-              {busy ? "Connecting…" : register ? "Register" : "Sign in"}
-            </button>
-            <button type="button" onClick={() => signup(!register)}>
-              {register ? "Back to sign in" : "Create account"}
+              {busy ? "Connecting…" : register ? "Register" : "Sign in"}{" "}
+              <ArrowRight size={17} />
             </button>
           </form>
-          <a href="?offline" className="offline">
-            Explore demo or open local workspace →
-          </a>
+          <div className="switch flex">
+            {register ? "Already have an account?" : "New to GreenLedger?"}
+            <button
+              className="link"
+              disabled={busy}
+              onClick={() => {
+                fail("");
+                reveal(false);
+                signup(!register);
+              }}
+            >
+              {register ? "Back to sign in" : "Create account"}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -517,77 +569,95 @@ function App() {
   );
   return (
     <>
-      {menu && (
-        <button
-          className="shade"
-          aria-label="Close menu"
-          onClick={() => toggle(false)}
-        />
-      )}
-      <aside className={menu ? "visible" : ""}>
+      <div className="topbar between">
         {brand}
-        <nav>
+        {menu && (
+          <button
+            className="shade"
+            autoFocus
+            aria-label="Close menu"
+            onClick={() => toggle(false)}
+          />
+        )}
+        <nav aria-label="Main" className={menu ? "visible glass" : "glass"}>
           {pages.map(([label, Icon], i) => (
             <button
               key={label}
-              className={page === i ? "active" : ""}
+              aria-current={page === i ? "page" : undefined}
               onClick={() => go(i)}
             >
               <Icon />
               {label}
             </button>
           ))}
-        </nav>
-        <div className="bottom">
-          <button className="credit" onClick={() => go(3)}>
-            <span className="flex">
-              <Coins />
-              Credit balance
-            </span>
-            <strong>
-              {fmt(credits)} <small>credits</small>
-            </strong>
-            <span className="flex">
-              View wallet <ArrowRight size={15} />
-            </span>
-          </button>
-          <button onClick={() => open("Settings")}>
-            <Settings />
-            Settings
-          </button>
-          <button onClick={() => open("Help")}>
+          <button className="mobile" onClick={() => open("Help")}>
             <CircleHelp />
             Help center
           </button>
-          <button className="profile" onClick={() => open("Settings")}>
-            <span>
-              {name
-                .split(/\s+/)
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")}
-            </span>
-            <div>
-              {name}
-              <small>
-                {base
-                  ? "Personal account"
-                  : personal
-                    ? "Local workspace"
-                    : "Demo workspace"}
-              </small>
-            </div>
-            <ChevronsUpDown size={16} />
+          <button className="mobile" onClick={() => open("Settings")}>
+            <Settings />
+            Settings
+          </button>
+        </nav>
+        <div className="tools flex">
+          <button
+            className="plain desktop"
+            aria-label="Help center"
+            title="Help center"
+            onClick={() => open("Help")}
+          >
+            <CircleHelp />
+          </button>
+          <button
+            className="plain desktop"
+            aria-label="Settings"
+            title="Settings"
+            onClick={() => open("Settings")}
+          >
+            <Settings />
+          </button>
+          <button
+            className="profile glass"
+            aria-label={name + " account"}
+            title={name}
+            onClick={() => open("Settings")}
+          >
+            {name
+              .trim()
+              .split(/\s+/)
+              .map((w) => w[0])
+              .slice(0, 2)
+              .join("")}
           </button>
         </div>
-      </aside>
-      <main>
-        <div className="mobile between">
-          {brand}
-          <button onClick={() => toggle(true)} aria-label="Menu">
+      </div>
+      {!menu && (
+        <div
+          className="dock glass mobile"
+          role="navigation"
+          aria-label="Quick access"
+        >
+          {pages.slice(0, 4).map(([label, Icon], i) => (
+            <button
+              key={label}
+              aria-current={page === i ? "page" : undefined}
+              onClick={() => go(i)}
+            >
+              <Icon />
+              {label}
+            </button>
+          ))}
+          <button
+            aria-label="Menu"
+            aria-current={page >= 4 ? "page" : undefined}
+            onClick={() => toggle(true)}
+          >
             <Menu />
+            More
           </button>
         </div>
+      )}
+      <main>
         <header className="between">
           <div>
             <h1>
@@ -596,7 +666,7 @@ function App() {
                 <span className="demo">{personal ? "Local" : "Demo"}</span>
               )}
             </h1>
-            <p>{sub}</p>
+            {page !== 0 && <p>{sub}</p>}
           </div>
           <div className="flex controls">
             {[0, 1, 5].includes(page) && (
@@ -638,7 +708,13 @@ function App() {
         {!modal && warning}
         {page === 0 && (
           <>
-            <Hero {...{ total, prev, days, goal, open }} />
+            <div className="summary">
+              <Hero {...{ total, prev, days, goal, open }} />
+              <button className="credit glass" onClick={() => go(3)}>
+                <Coins size={18} />
+                {fmt(credits)} credits <ArrowUpRight size={16} />
+              </button>
+            </div>
             <div className="charts">
               <Trend key={days} rows={data.rows} days={days} />
               <Breakdown rows={rows} filter={(c) => go(1, c)} />

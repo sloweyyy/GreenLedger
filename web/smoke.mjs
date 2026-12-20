@@ -22,6 +22,17 @@ try {
       );
     await p.waitForSelector(".hero");
     await check();
+    if (width < 1051) {
+      await click("Wallet");
+      await p.getByText("Available balance").waitFor();
+      await click("Overview");
+      await click("Menu");
+      await p.keyboard.press("Escape");
+      await p.getByRole("button", { name: "Menu", exact: true }).waitFor();
+    }
+    await p.locator(".credit").click();
+    await p.getByText("Available balance").waitFor();
+    await click("Overview");
     await p.getByLabel("Period", { exact: true }).selectOption("7");
     await p.getByLabel("Period", { exact: true }).selectOption("30");
     await p.getByLabel("Interval").selectOption("Weekly");

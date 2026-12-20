@@ -1,6 +1,4 @@
-<h1 align="center">
-  <img src="docs/greenledger-banner.svg" width="100%" alt="GreenLedger — Personal carbon tracker">
-</h1>
+<h1 align="center">GreenLedger</h1>
 
 <p align="center">
   See how travel, energy use, and purchases affect your carbon budget.
@@ -9,15 +7,16 @@
 <p align="center">
   <a href="https://greenledger.slowey.dev/?offline"><strong>Try the demo</strong></a> ·
   <a href="https://greenledger.slowey.dev">Open app</a> ·
-  <a href="docs/demo/greenledger-presentation.mp4">Watch the tour</a>
+  <a href="docs/demo/mobile.png">Mobile preview</a>
 </p>
 
 <p align="center">
-  <a href="docs/demo/greenledger-presentation.mp4"><img src="docs/demo/greenledger-preview.gif" width="800" alt="GreenLedger dashboard showing emissions by category, followed by a driving estimate and a cycling activity"></a>
+  <a href="https://greenledger.slowey.dev/?offline"><img src="docs/demo/dashboard.png" width="900" alt="GreenLedger demo showing a 30-day carbon budget, an emissions trend, category shares, and recent activities"></a>
 </p>
 
 <p align="center">
-  43 seconds · <a href="docs/demo/greenledger-presentation.en.srt">English subtitles</a> ·
+  <a href="docs/demo/greenledger-presentation.mp4">Watch the original 43-second tour</a> ·
+  <a href="docs/demo/greenledger-presentation.en.srt">English subtitles</a> ·
   <a href="docs/demo/greenledger-demo.mp4">Raw recording</a>
 </p>
 
@@ -35,7 +34,7 @@ Try the [sample dashboard](https://greenledger.slowey.dev/?offline) without sign
 
 ### How the numbers work
 
-The [recorded tour](docs/demo/greenledger-presentation.mp4) uses a test account with sample activities. A **24 km drive** at the app’s gasoline-car factor of 0.21 kg CO₂e per km adds **5.04 kg CO₂e**. A **12 km bike ride** earns **6 credits** and leaves the emissions total unchanged.
+The [recorded tour](docs/demo/greenledger-presentation.mp4) shows an earlier interface with sample activities from a test account. A **24 km drive** at the app’s gasoline-car factor of 0.21 kg CO₂e per km adds **5.04 kg CO₂e**. A **12 km bike ride** earns **6 credits** and leaves the emissions total unchanged.
 
 GreenLedger tracks these separately. Emissions are estimates in kilograms of carbon dioxide equivalent (CO₂e). Credits are internal rewards with no cash value. Spending them on an activity certificate does not offset emissions.
 

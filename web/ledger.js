@@ -1,5 +1,5 @@
 export const categories = ["Transport", "Energy", "Food", "Shopping", "Other"];
-export const palette = ["#137453", "#73b987", "#efbc61", "#829ce1", "#c0abdc"];
+export const palette = ["#202522", "#67977f", "#afc8b9", "#889296", "#d4d9d6"];
 export const kinds = [
   [
     "Car travel",

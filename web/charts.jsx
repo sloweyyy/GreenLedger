@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Cloud,
+  Feather,
   Info,
   ChevronDown,
 } from "lucide-react";
@@ -38,7 +38,7 @@ export function Hero({ total, prev, days, goal, open }) {
   return (
     <section className="hero">
       <div className="flex">
-        <Cloud />
+        <Feather />
         Carbon footprint
         <button
           className="plain"
@@ -65,7 +65,9 @@ export function Hero({ total, prev, days, goal, open }) {
         )}
       </div>
       <button className="goal" onClick={() => open("Settings")}>
-        <span>{days}-day budget</span>
+        <span>
+          {days}-day budget <ArrowUpRight size={14} />
+        </span>
         <strong>
           {fmt(total)} / {fmt(goal)} kg
         </strong>
@@ -161,19 +163,27 @@ export function Trend({ rows, days }) {
         >
           <defs>
             <linearGradient id="shade" x2="0" y2="1">
-              <stop stopColor="#54c394" stopOpacity=".32" />
-              <stop offset="1" stopColor="#54c394" stopOpacity=".01" />
+              <stop stopColor="#77ad92" stopOpacity=".32" />
+              <stop offset="1" stopColor="#77ad92" stopOpacity=".01" />
             </linearGradient>
           </defs>
           <path
             d={path(b)}
-            stroke="#abb6b3"
+            stroke="#a4aba8"
             strokeDasharray="4 5"
             fill="none"
             strokeWidth="1.7"
           />
           <path d={path(a) + " L600 180 H0 Z"} fill="url(#shade)" />
-          <path d={path(a)} stroke="#128356" strokeWidth="2.6" fill="none" />
+          <path
+            key={mode}
+            className="trace"
+            pathLength="1"
+            d={path(a)}
+            stroke="#1c6346"
+            strokeWidth="2.6"
+            fill="none"
+          />
         </svg>
         {Array.from({ length: Math.min(n, 6) }, (_, j) =>
           Math.round((j * (n - 1)) / (Math.min(n, 6) - 1)),
@@ -219,8 +229,8 @@ export function Breakdown({ rows, filter }) {
               cy="60"
               r="49"
               fill="none"
-              stroke="#eff3ef"
-              strokeWidth="16"
+              stroke="#f0f2f1"
+              strokeWidth="12"
             />
             {slices.map(({ name, color, pct }) => {
               const start = offset;
@@ -233,9 +243,9 @@ export function Breakdown({ rows, filter }) {
                   r="49"
                   fill="none"
                   stroke={color}
-                  strokeWidth="16"
+                  strokeWidth="12"
                   pathLength="100"
-                  strokeDasharray={Math.max(0, pct - 0.55) + " 100"}
+                  strokeDasharray={Math.max(pct * 0.8, pct - 0.8) + " 100"}
                   strokeDashoffset={-start}
                   transform="rotate(-90 60 60)"
                 />

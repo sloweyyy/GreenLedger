@@ -23,7 +23,7 @@ for f in (
     "package.json",
     "package-lock.json",
     "public/leaf.svg",
-    "public/valley.webp",
+    "public/sprout.webp",
     ".vercel/project.json",
 ):
     copy("web/" + f, f)
