@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://www.behance.net/gallery/260219937/GreenLedger-Personal-Carbon-Tracker-Web-Mobile"><img src="docs/demo/greenledger-showcase.jpg" width="860" alt="GreenLedger on desktop and mobile. The dashboard shows a 30-day carbon budget next to the mobile credit wallet. Open the design case study on Behance."></a>
+  <a href="https://slowey.dev/videos/greenledger.mp4"><img src="docs/demo/greenledger-showcase.jpg" width="860" alt="Watch the GreenLedger tour. What does a commute add up to? The dashboard shows 279.9 kg of a 400 kg carbon budget."></a>
 </p>
 
 <p align="center">
   <a href="https://greenledger.slowey.dev/?offline"><strong>Try the demo</strong></a> ·
   <a href="https://greenledger.slowey.dev">Sign in</a> ·
   <a href="https://www.behance.net/gallery/260219937/GreenLedger-Personal-Carbon-Tracker-Web-Mobile">View on Behance</a> ·
-  <a href="docs/demo/greenledger-presentation.mp4">Watch the tour</a>
+  <a href="https://slowey.dev/videos/greenledger.mp4">Watch the 29-second tour</a>
 </p>
 
 # GreenLedger
@@ -23,9 +23,9 @@ Open the [interactive demo](https://greenledger.slowey.dev/?offline) without an 
 2. Switch to **Cycling**, select **12 km**, then choose **Save to activities**. The ride earns **1.2 credits**.
 3. Open **Wallet** to see the balance rise from 28.4 to 29.6 credits. In **Reports**, the budget still has **120.1 kg CO₂e** left.
 
-[![Animated tour of the mobile calculator, cycling reward, wallet balance and desktop report](docs/demo/greenledger-preview.gif)](docs/demo/greenledger-presentation.mp4)
+[![GreenLedger compares a drive with a bike ride, adds cycling credits to the wallet and shows the monthly report](docs/demo/greenledger-preview.gif)](https://slowey.dev/videos/greenledger.mp4)
 
-[Watch the 29-second tour in 1080p](docs/demo/greenledger-presentation.mp4) · [English subtitles](docs/demo/greenledger-presentation.en.srt)
+[Watch the cinematic tour in 1080p at 60 fps](https://slowey.dev/videos/greenledger.mp4) · [MP4 in this repository](docs/demo/greenledger-presentation.mp4) · [English subtitles](docs/demo/greenledger-presentation.en.srt)
 
 ## Explore your footprint
 
